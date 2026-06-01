@@ -655,6 +655,31 @@ function highlight(code) {
     .replace(/\b(\d+)\b/g, `<span class="tok-number">$1</span>`);
 }
 
+// When top BM25 results are EarthScope seismometers, expand to include all
+// seismometers at the same broad location (e.g. all Axial caldera stations).
+function expandSeismometersByLocation(context, catalog) {
+  const instrMatches = context.filter(c =>
+    c.type !== "paper" && c.type !== "site-context" && c.type !== "script"
+  );
+  const topSeismic = instrMatches.slice(0, 4).filter(c => c.source === "earthscope");
+  if (!topSeismic.length) return context;
+
+  // Extract the first word of each matched location (e.g. "axial", "hydrate")
+  const locRoots = new Set(
+    topSeismic.map(c => (c.location || "").toLowerCase().split(/[\s,]+/)[0]).filter(w => w.length > 3)
+  );
+
+  const seenIds = new Set(context.map(c => c.id.replace(/::.*$/, "")));
+  const additions = catalog.filter(c => {
+    if (c.source !== "earthscope") return false;
+    if (seenIds.has(c.id)) return false;
+    const loc = (c.location || "").toLowerCase();
+    return [...locRoots].some(root => loc.startsWith(root));
+  });
+
+  return [...context, ...additions];
+}
+
 function clearScript() {
   const hint    = document.getElementById("scriptHint");
   const content = document.getElementById("scriptContent");
@@ -755,11 +780,10 @@ function getPaperUrl(chunk) {
 // ── Instrument / paper panel ──────────────────────────────────────────────────
 
 function renderInstruments(chunks) {
-  const instrList     = document.getElementById("instrumentList");
-  const paperList     = document.getElementById("paperList");
-  const hint          = document.getElementById("instrumentHint");
-  const papersDivider = document.getElementById("papersDivider");
-  const papersTitle   = document.getElementById("papersTitle");
+  const instrList  = document.getElementById("instrumentList");
+  const paperList  = document.getElementById("paperList");
+  const instrHint  = document.getElementById("instrumentHint");
+  const papersHint = document.getElementById("papersHint");
 
   instrList.innerHTML = "";
   paperList.innerHTML = "";
@@ -767,15 +791,19 @@ function renderInstruments(chunks) {
   const instruments = chunks.filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script");
   const papers      = chunks.filter(c => c.type === "paper");
 
-  if (hint) hint.style.display = instruments.length ? "none" : "";
+  if (instrHint)  instrHint.style.display  = instruments.length ? "none" : "";
+  if (papersHint) papersHint.style.display = papers.length      ? "none" : "";
 
   const seenInstr = new Set();
-  instruments.forEach((c, i) => {
-    if (seenInstr.has(c.id)) return;
-    seenInstr.add(c.id);
+  let instrCount = 0;
+  instruments.forEach(c => {
+    const baseId = c.id.replace(/::.*$/, "");
+    if (seenInstr.has(baseId)) return;
+    seenInstr.add(baseId);
     const url  = getInstrumentUrl(c);
     const card = document.createElement(url ? "a" : "div");
-    card.className = `instrument-card ${i < 2 ? "primary" : "secondary"}`;
+    card.className = `instrument-card ${instrCount < 2 ? "primary" : "secondary"}`;
+    instrCount++;
     if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
     card.innerHTML = `
       <div class="instrument-card-name">${c.title}</div>
@@ -785,28 +813,21 @@ function renderInstruments(chunks) {
     instrList.appendChild(card);
   });
 
-  if (papers.length) {
-    papersDivider.hidden = false;
-    papersTitle.hidden   = false;
-    const seenPaper = new Set();
-    papers.forEach(c => {
-      const basePaperId = c.id.replace(/::chunk\d+$/, "");
-      if (seenPaper.has(basePaperId)) return;
-      seenPaper.add(basePaperId);
-      const url  = getPaperUrl(c);
-      const card = document.createElement(url ? "a" : "div");
-      card.className = "paper-card";
-      if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
-      card.innerHTML = `
-        <div class="paper-card-title">${c.title}</div>
-        <span class="paper-card-citation">${buildCitation(c)}</span>
-      `;
-      paperList.appendChild(card);
-    });
-  } else {
-    papersDivider.hidden = true;
-    papersTitle.hidden   = true;
-  }
+  const seenPaper = new Set();
+  papers.forEach(c => {
+    const basePaperId = c.id.replace(/::chunk\d+$/, "");
+    if (seenPaper.has(basePaperId)) return;
+    seenPaper.add(basePaperId);
+    const url  = getPaperUrl(c);
+    const card = document.createElement(url ? "a" : "div");
+    card.className = "paper-card";
+    if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
+    card.innerHTML = `
+      <div class="paper-card-title">${c.title}</div>
+      <span class="paper-card-citation">${buildCitation(c)}</span>
+    `;
+    paperList.appendChild(card);
+  });
 }
 
 function buildCitation(chunk) {
@@ -1035,11 +1056,16 @@ async function handleNewQuery(query) {
     : bm25;
   const context = ranked.slice(0, CONFIG.topK || 6).map(({ idx }) => CHUNKS[idx]);
 
-  renderInstruments(context);
+  // For data requests, expand seismometer results to cover all stations at the matched location
+  const displayContext = intent === "DATA_REQUEST"
+    ? expandSeismometersByLocation(context, INSTRUMENT_CATALOG)
+    : context;
+
+  renderInstruments(displayContext);
 
   // Script panel only for data requests
   if (intent === "DATA_REQUEST") {
-    renderScript(context);
+    renderScript(displayContext);
   } else {
     clearScript();
   }
