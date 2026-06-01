@@ -5,8 +5,6 @@
 
 let CONFIG = {};
 let CHUNKS = [];
-let EMBEDDINGS = null;
-let EMBED_DIM  = 768;
 let miniSearch = null;
 let WORKER_URL = "";
 let INSTRUMENT_CATALOG = [];
@@ -60,15 +58,8 @@ async function boot() {
   initTheme();
   CONFIG     = await fetch("config.json").then(r => r.json());
   WORKER_URL = CONFIG.workerUrl;
-  EMBED_DIM  = CONFIG.embedDim || 768;
-
   setStatus("Loading catalog…");
-  [CHUNKS, EMBEDDINGS] = await Promise.all([
-    fetch("../public/chunks.json").then(r => r.json()),
-    fetch("../public/embeddings.bin")
-      .then(r => r.arrayBuffer())
-      .then(buf => new Float32Array(buf)),
-  ]);
+  CHUNKS = await fetch("../public/chunks.json").then(r => r.json());
   setStatus("");
 
   // Build deduplicated instrument-only catalog for /plan validation
@@ -147,53 +138,6 @@ function bm25Search(query, k = 10) {
   return miniSearch.search(query).slice(0, k).map(r => ({ idx: r.id, score: r.score }));
 }
 
-async function semanticSearch(query, k = 10) {
-  const res  = await workerPost("/embed", { text: query });
-  const qvec = new Float32Array(res.embedding);
-  l2Normalize(qvec);
-
-  const N = EMBEDDINGS.length / EMBED_DIM;
-  const scores = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    let dot = 0;
-    const off = i * EMBED_DIM;
-    for (let d = 0; d < EMBED_DIM; d++) dot += qvec[d] * EMBEDDINGS[off + d];
-    scores[i] = dot;
-  }
-  return Array.from(scores)
-    .map((s, i) => ({ idx: i, score: s }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, k);
-}
-
-function hybridFuse(bm25, semantic, k = CONFIG.topK || 6) {
-  const map = new Map();
-  bm25.forEach(({ idx }, rank)     => map.set(idx, (map.get(idx) || 0) + 1 / (rank + 1) * 0.5));
-  semantic.forEach(({ idx }, rank) => map.set(idx, (map.get(idx) || 0) + 1 / (rank + 1) * 0.5));
-  return [...map.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, k)
-    .map(([idx]) => CHUNKS[idx])
-    .filter(Boolean);
-}
-
-// For LITERATURE queries: prefer paper chunks, supplement with instruments if thin
-function paperBoostedContext(bm25Results, semanticResults, k = 10) {
-  const paperIdxSet = new Set(CHUNKS.map((c, i) => c.type === "paper" ? i : -1).filter(i => i >= 0));
-  const paperBm25     = bm25Results.filter(r => paperIdxSet.has(r.idx));
-  const paperSemantic = semanticResults.filter(r => paperIdxSet.has(r.idx));
-  const papers = hybridFuse(paperBm25, paperSemantic, k);
-  if (papers.length >= 4) return papers;
-  // Fewer than 4 paper hits — fall back to mixed results with a larger window
-  return hybridFuse(bm25Results, semanticResults, k);
-}
-
-function l2Normalize(vec) {
-  let norm = 0;
-  for (let i = 0; i < vec.length; i++) norm += vec[i] * vec[i];
-  norm = Math.sqrt(norm);
-  if (norm > 0) for (let i = 0; i < vec.length; i++) vec[i] /= norm;
-}
 
 // ── Worker calls ──────────────────────────────────────────────────────────────
 
