@@ -9,6 +9,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import crypto from "crypto";
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const ROOT  = path.resolve(__dir, "..");
@@ -239,14 +240,18 @@ Large time ranges should be fetched day-by-day to manage memory.`,
       text: `How to access PI-operated instrument data from the UW piweb portal (piweb.ooirsn.uw.edu).
 Data is served via Apache directory listings organized by date: {base_url}/{YYYY}/{MM}/{timestamp}/data/
 Use requests + BeautifulSoup to scrape directory listings and download individual data files.
-Instruments and their base URLs:
-- Scanning Sonar (OVRSRA101): http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/
-- Scanning Sonar (QNTSRA101): http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/
-- Mass Spectrometer MASSP: http://piweb.ooirsn.uw.edu/marum/data/MASSP/
-- RASSP fluid sampler: http://piweb.ooirsn.uw.edu/marum/data/RASSP/
+Instruments and their base URLs (confirmed active):
+- Overview Sonar (OVRSRA101): http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/
+- Quantification Sonar (QNTSRA101): http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/
+- MARUM Camera (CAMPIA101): http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/
+- MARUM CTD (CTDPFA110): http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/
 - COVIS sonar: http://piweb.ooirsn.uw.edu/covis/data/COVIS/
 - DAS (Optasense): http://piweb.ooirsn.uw.edu/das/data/Optasense/
-File formats vary by instrument (binary, CSV, proprietary). Many require manual inspection.`,
+- DAS 2024 (RAPID): http://piweb.ooirsn.uw.edu/das24/data/
+- DAS 2025 (multi-span): http://piweb.ooirsn.uw.edu/das25/data/
+- SCPR pressure: http://piweb.ooirsn.uw.edu/scpr/
+- A0A pressure: http://piweb.ooirsn.uw.edu/a0a/data/
+File formats vary by instrument (binary, CSV, HDF5, proprietary). Many require manual inspection.`,
       embedText: "How do I download PI instrument data from piweb? Scraping Apache directory listings for scanning sonar, MASSP, DAS data.",
     },
   ];
@@ -313,18 +318,31 @@ function buildSearchIndex(chunks) {
 }
 
 // ── Incremental embedding cache ───────────────────────────────────────────────
+// Cache key = SHA-1 of embedText so any content change triggers re-embedding,
+// even if the chunk ID stays the same.
 
-function loadExistingEmbeddings() {
-  const chunksPath = path.join(OUT_DIR, "chunks.json");
-  const embedPath  = path.join(OUT_DIR, "embeddings.bin");
+function contentKey(chunk) {
+  return crypto.createHash("sha1").update(chunk.embedText).digest("hex").slice(0, 16);
+}
+
+function loadExistingEmbeddings(chunks) {
+  const chunksPath  = path.join(OUT_DIR, "chunks.json");
+  const embedPath   = path.join(OUT_DIR, "embeddings.bin");
+  const hashesPath  = path.join(OUT_DIR, "embed-hashes.json");
   try {
-    const oldChunks = JSON.parse(fs.readFileSync(chunksPath, "utf8"));
-    const buf       = fs.readFileSync(embedPath);
-    const floats    = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
-    const dim       = floats.length / oldChunks.length;
-    const cache     = new Map();
+    const oldChunks  = JSON.parse(fs.readFileSync(chunksPath, "utf8"));
+    const oldHashes  = fs.existsSync(hashesPath)
+      ? JSON.parse(fs.readFileSync(hashesPath, "utf8"))
+      : null;
+    const buf        = fs.readFileSync(embedPath);
+    const floats     = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4);
+    const dim        = floats.length / oldChunks.length;
+
+    // Build cache keyed by content hash (falls back to id if no hash file yet)
+    const cache = new Map();
     oldChunks.forEach((c, i) => {
-      cache.set(c.id, Array.from(floats.subarray(i * dim, (i + 1) * dim)));
+      const key = oldHashes ? (oldHashes[c.id] ?? c.id) : c.id;
+      cache.set(key, Array.from(floats.subarray(i * dim, (i + 1) * dim)));
     });
     console.log(`  Loaded ${cache.size} cached embeddings (dim=${dim})`);
     return cache;
@@ -345,9 +363,10 @@ async function main() {
   const pageCount  = RCA_CONTEXT?.pages?.length ?? 0;
   console.log(`  ${chunks.length} chunks from ${instrCount} instruments, ${paperCount} papers (${pdfCount} pdf chunks), ${pageCount} RCA pages`);
 
-  // Load existing embeddings cache to avoid re-embedding unchanged chunks
-  const cache    = loadExistingEmbeddings();
-  const toEmbed  = chunks.filter(c => !cache.has(c.id));
+  // Load existing embeddings cache to avoid re-embedding unchanged chunks.
+  // Cache is keyed by SHA-1 of embedText — content changes always trigger re-embed.
+  const cache    = loadExistingEmbeddings(chunks);
+  const toEmbed  = chunks.filter(c => !cache.has(contentKey(c)));
   const reused   = chunks.length - toEmbed.length;
   console.log(`  ${reused} chunks reused from cache, ${toEmbed.length} need embedding`);
 
@@ -361,7 +380,7 @@ async function main() {
       const totalBatches = Math.ceil(toEmbed.length / batchSize);
       console.log(`  Embedding batch ${batchNum}/${totalBatches} (${batch.length} chunks)...`);
       const vecs = await embedBatch(batch.map(c => c.embedText));
-      batch.forEach((c, j) => newVecMap.set(c.id, l2Normalize(vecs[j])));
+      batch.forEach((c, j) => newVecMap.set(contentKey(c), l2Normalize(vecs[j])));
       if (i + batchSize < toEmbed.length) {
         await new Promise(r => setTimeout(r, 15000)); // stay under rate limit
       }
@@ -369,7 +388,7 @@ async function main() {
   }
 
   // Assemble final embeddings in chunk order
-  const allVecs = chunks.map(c => newVecMap.get(c.id) ?? cache.get(c.id));
+  const allVecs = chunks.map(c => newVecMap.get(contentKey(c)) ?? cache.get(contentKey(c)));
 
   // Write embeddings.bin (Float32, row-major)
   const dim = allVecs[0].length;
@@ -382,6 +401,11 @@ async function main() {
   const chunksOut = chunks.map(({ embedText, ...rest }) => rest);
   fs.writeFileSync(path.join(OUT_DIR, "chunks.json"), JSON.stringify(chunksOut));
   console.log(`  chunks.json: ${chunksOut.length} entries`);
+
+  // Write embed-hashes.json: id → content hash, used by future runs to detect changed content
+  const hashMap = Object.fromEntries(chunks.map(c => [c.id, contentKey(c)]));
+  fs.writeFileSync(path.join(OUT_DIR, "embed-hashes.json"), JSON.stringify(hashMap));
+  console.log(`  embed-hashes.json: ${Object.keys(hashMap).length} entries`);
 
   // Write search-index.json
   const searchIdx = buildSearchIndex(chunks);
