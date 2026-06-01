@@ -788,15 +788,6 @@ function generateScript(instruments, query) {
   return lines.join("\n");
 }
 
-function highlight(code) {
-  return code
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/(#[^\n]*)/g, `<span class="tok-comment">$1</span>`)
-    .replace(/\b(import|from|as|def|return|for|in|if|with|print|open|raise)\b/g,
-             `<span class="tok-keyword">$1</span>`)
-    .replace(/("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*')/g, `<span class="tok-string">$1</span>`)
-    .replace(/\b(\d+)\b/g, `<span class="tok-number">$1</span>`);
-}
 
 // When top BM25 results are EarthScope seismometers, expand to include all
 // seismometers at the same broad location (e.g. all Axial caldera stations).
@@ -875,7 +866,7 @@ function renderScriptInChat(chunks, query, prebuiltCode = null) {
         <span class="code-size-hint">${sizeText}</span>
       </div>
     </div>`;
-  contentEl.querySelector(".code-card-pre").innerHTML = highlight(code);
+  contentEl.querySelector(".code-card-pre").textContent = code;
 
   const copyBtn = contentEl.querySelector(".code-copy-btn");
   const origInner = copyBtn.innerHTML;
