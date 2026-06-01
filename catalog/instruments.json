@@ -2605,7 +2605,7 @@
     },
     {
       "id": "PI-DAS-OPTASENSE",
-      "name": "RCA Distributed Acoustic Sensing (Optasense)",
+      "name": "RCA Distributed Acoustic Sensing (Optasense 2025)",
       "type": "das",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/das/data/Optasense/",

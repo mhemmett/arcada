@@ -64,7 +64,7 @@
     {
       "id": "PI-DAS-OPTASENSE",
       "instrument_code": "DAS-Optasense",
-      "name": "RCA DAS Optasense (2021+)",
+      "name": "RCA DAS Optasense (2025)",
       "base_url": "http://piweb.ooirsn.uw.edu/das/data/Optasense/",
       "index_type": "apache_directory",
       "directory_pattern": "{NorthCable|SouthCable}/ReceiveFiber/{timestamp_dir}/",
