@@ -10,6 +10,7 @@ const GITHUB_API       = "https://api.github.com";
 const FALLBACK_MODELS = [
   "gemini-2.0-flash-lite",
   "gemini-2.0-flash",
+  "gemini-1.5-flash-8b",
 ];
 
 const MAX_CONTEXT_LEN = 20000; // chars — hard cap on context block before sending to Gemini
