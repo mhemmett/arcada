@@ -987,18 +987,31 @@ async function handleNewQuery(query) {
   }
 
   // BM25 retrieval across all chunks
+  // Always retrieve a broad pool, then split into top instruments and top papers
+  // so both panels populate regardless of mode.
   setStatus("Searching catalog…");
-  const bm25 = bm25Search(query, intent === "LITERATURE" ? 20 : 12);
+  const bm25 = bm25Search(query, 30);
 
-  // For literature: stable-float papers to the top (Array.sort is stable in V8)
-  const ranked = intent === "LITERATURE"
-    ? [...bm25].sort((a, b) => {
-        const pa = CHUNKS[a.idx]?.type === "paper" ? 1 : 0;
-        const pb = CHUNKS[b.idx]?.type === "paper" ? 1 : 0;
-        return pb - pa;
-      })
-    : bm25;
-  const context = ranked.slice(0, CONFIG.topK || 6).map(({ idx }) => CHUNKS[idx]);
+  const isInstr = c => c && c.type !== "paper" && c.type !== "site-context" && c.type !== "script";
+  const isPaper = c => c?.type === "paper";
+
+  const instrResults = bm25.filter(({ idx }) => isInstr(CHUNKS[idx])).slice(0, 8);
+  const seenPapers = new Set();
+  const paperResults = bm25
+    .filter(({ idx }) => isPaper(CHUNKS[idx]))
+    .filter(({ idx }) => {
+      const base = CHUNKS[idx]?.id.replace(/::chunk\d+$/, "");
+      return !seenPapers.has(base) && seenPapers.add(base);
+    })
+    .slice(0, 4);
+
+  const instrChunks = instrResults.map(({ idx }) => CHUNKS[idx]);
+  const paperChunks = paperResults.map(({ idx }) => CHUNKS[idx]);
+
+  // Lead with papers for literature mode, instruments otherwise
+  const context = intent === "LITERATURE"
+    ? [...paperChunks, ...instrChunks]
+    : [...instrChunks, ...paperChunks];
 
   // For data requests, expand seismometer results to cover all stations at the matched location
   const displayContext = intent === "DATA_REQUEST"
