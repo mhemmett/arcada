@@ -235,6 +235,14 @@ body {
 }
 .script-download-btn:hover { background: var(--accent-dim); }
 
+.script-size-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.65rem;
+  color: var(--text3);
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
 .panel-title {
   font-family: var(--font-ui);
   font-size: 0.7rem;
