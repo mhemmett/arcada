@@ -150,15 +150,21 @@ function makeChunks() {
   if (PDF_CHUNKS) {
     for (const c of PDF_CHUNKS.chunks) {
       if (c.doi) pdfCoveredDois.add(c.doi);
+      // For PDFs without a Zotero match, the embedded PDF title metadata is often
+      // garbled (e.g. "Author   Year   Title" or scanned header text). The chunk ID
+      // is always derived from the clean Zotero-export filename convention
+      // "Authors - Year - Title.pdf", so extract the title from there instead.
+      const idTitleMatch = c.id.match(/^paper::pdf::.+ - \d{4} - (.+?)::chunk\d+$/);
+      const cleanTitle = idTitleMatch ? idTitleMatch[1] : c.title;
       const header = [
-        c.title,
+        cleanTitle,
         c.first_author ? `${c.first_author}` : null,
         c.year         ? `(${c.year})`        : null,
         c.journal      ? `— ${c.journal}`     : null,
       ].filter(Boolean).join(" ");
       chunks.push({
         id:           c.id,
-        title:        c.title,
+        title:        cleanTitle,
         type:         "paper",
         source:       "pdf",
         location:     null,

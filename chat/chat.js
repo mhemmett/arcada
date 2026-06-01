@@ -921,8 +921,9 @@ const OOI_CLASS_BY_TYPE = {
 function getInstrumentUrl(chunk) {
   const id = chunk.id.replace(/::.*$/, "");
 
-  // PI instruments: exact lookup, fall back to ooi_page if no piweb URL
-  if (chunk.source === "pi_html") return PI_PAGES[id] || chunk.ooi_page || null;
+  // PI instruments: exact lookup, fall back to ooi_page if no piweb URL.
+  // Check both source and ID prefix — pi-pages.json chunks may arrive with source=null.
+  if (chunk.source === "pi_html" || id.startsWith("PI-")) return PI_PAGES[id] || chunk.ooi_page || null;
 
   // EarthScope instruments: station-specific IRIS MDA URL
   if (chunk.source === "earthscope") return chunk.fdsn_url || "https://ds.iris.edu/mda/OO/";
