@@ -823,19 +823,27 @@ function expandSeismometersByLocation(context, catalog) {
   return [...context, ...additions];
 }
 
-function renderScriptInChat(chunks, query) {
+function extractCodeBlock(text) {
+  const match = text.match(/```python\n([\s\S]*?)```/);
+  if (!match) return { explanation: text, code: null };
+  const code = match[1].trimEnd();
+  const explanation = text.slice(0, text.indexOf("```python")).trimEnd();
+  return { explanation, code };
+}
+
+function renderScriptInChat(chunks, query, prebuiltCode = null) {
   const seen = new Set();
   const instr = chunks
     .filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script")
     .filter(c => { const base = c.id.replace(/::.*$/, ""); return !seen.has(base) && seen.add(base); })
     .slice(0, 2);
-  if (!instr.length) return;
+  if (!instr.length && !prebuiltCode) return;
 
   const { days } = extractDates(query);
   const filename = instr.length === 1
     ? `fetch_${instr[0].id.replace(/::.*$/, "").replace(/[^a-z0-9]/gi, "_").toLowerCase()}.py`
     : "fetch_data.py";
-  const code     = generateScript(instr, query);
+  const code = prebuiltCode || generateScript(instr, query);
   const sizeText = `Est. download: ${fmtBytes(estimateSize(instr, days))} over ${days} day${days !== 1 ? "s" : ""}`;
 
   const contentEl = addMessage("assistant", "");
@@ -1198,7 +1206,7 @@ const CAPABILITY_RESPONSE = `**aRCADA** is your data assistant for the OOI Regio
 
 **Summarize published research** — switch to Literature Review mode and ask "What papers have been published on Axial seismicity?" or "What research exists on methane seeps?" I'll draw from a curated library of open-access papers.
 
-**Generate data pull scripts** — switch to Access Data mode and describe what you need. I'll identify the right instruments, show them in the left panel, and produce a ready-to-run Python script in the right panel you can download and run locally.
+**Generate data pull scripts** — switch to Access Data mode and describe what you need. I'll identify the right instruments and produce a ready-to-run Python script you can copy or download directly from the chat.
 
 **Instruments I can access:**
 - Ocean bottom seismometers (OBS) at Axial Seamount and Hydrate Ridge via EarthScope FDSN
@@ -1251,12 +1259,23 @@ async function handleNewQuery(query) {
   const fullText = await streamChatToElement(query, trimContext(context), contentEl, historySnapshot);
   setStatus("");
 
+  // For data requests, extract any ```python block Gemini produced.
+  // Re-render just the explanation text in the bubble, then show code card.
+  let scriptCode = null;
+  if (intent === "DATA_REQUEST") {
+    const { explanation, code } = extractCodeBlock(fullText);
+    if (code) {
+      scriptCode = code;
+      contentEl.innerHTML = renderMarkdown(explanation);
+    }
+  }
+
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
   HISTORY = pruneHistory(HISTORY);
 
   // Render data pull script inline after the assistant response
-  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query);
+  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query, scriptCode);
 }
 
 
