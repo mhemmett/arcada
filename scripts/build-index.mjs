@@ -73,6 +73,12 @@ function makeChunks() {
     const text = [instrumentToText(inst), paramLine].filter(Boolean).join("\n");
     const embedText = `Instrument: ${inst.name}\n\n${text}`;
 
+    const urlFields = {
+      fdsn_url:    inst.fdsn_url    || null,
+      pi_base_url: inst.pi_base_url || null,
+      ooi_page:    inst.ooi_page    || null,
+    };
+
     chunks.push({
       id:       inst.id,
       title:    inst.name,
@@ -82,6 +88,7 @@ function makeChunks() {
       keywords: inst.keywords || [],
       text,
       embedText,
+      ...urlFields,
     });
 
     // Description chunk
@@ -95,6 +102,7 @@ function makeChunks() {
         keywords: inst.keywords || [],
         text:     inst.description,
         embedText: `${inst.name}: ${inst.description}`,
+        ...urlFields,
       });
     }
 
