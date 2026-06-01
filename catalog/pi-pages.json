@@ -22,20 +22,6 @@
       "notes": "Data stored as burst files. Each directory is a measurement window."
     },
     {
-      "id": "PI-MASSP-ASHES",
-      "instrument_code": "MASSP",
-      "name": "ASHES Seafloor Mass Spectrometer",
-      "base_url": "http://piweb.ooirsn.uw.edu/marum/data/MASSP/",
-      "index_type": "apache_directory",
-      "directory_pattern": "{YYYY}/{MM}/",
-      "file_extension": ".csv",
-      "file_format": "csv",
-      "encoding_variants": ["utf-8"],
-      "parse_strategy": "csv",
-      "time_resolution": "per_file",
-      "notes": "CSV files with dissolved gas concentrations. Column headers vary by deployment."
-    },
-    {
       "id": "PI-RASSP",
       "instrument_code": "RASSP",
       "name": "Fluid and Gas Sampler (RASSP)",
@@ -74,19 +60,6 @@
       "parse_strategy": "binary_numeric_regex",
       "time_resolution": "per_scan",
       "notes": "Binary sonar scan files at 20-minute intervals. Require binary parser for .smb format."
-    },
-    {
-      "id": "PI-SCPRAA301",
-      "instrument_code": "SCPRAA301",
-      "name": "Oregon Slope Base SCPR Pressure",
-      "base_url": "http://piweb.ooirsn.uw.edu/scpr/data/",
-      "index_type": "apache_directory",
-      "directory_pattern": "SCPRAA301_PARO{N}/{YYYY}/{MM}/",
-      "file_extension": ".dat",
-      "file_format": "text",
-      "parse_strategy": "paroscientific_log",
-      "time_resolution": "per_file",
-      "notes": "Paroscientific Nano pressure sensor log: <log-ts:TIMESTAMP> *NNNN,period_us,temp_period,val. Two sensors PARO1 and PARO2. 1 Hz sampling."
     },
     {
       "id": "PI-A0ABPA301",
