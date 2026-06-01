@@ -23,6 +23,8 @@ let CURRENT_MODE = "ask"; // "ask" | "literature" | "data"
 const RL_MS  = 2500;
 const RL_KEY = "rl_gemini_last";
 
+const SOURCE_LABEL = { ooi_api: "OOI M2M API", earthscope: "EarthScope FDSN", pi_html: "PI Portal" };
+
 // ── Context size cap ──────────────────────────────────────────────────────────
 // Hard cap on total context text sent to Gemini. Prevents token bloat that
 // exhausts daily quotas; chunks are already ranked by relevance so we drop
@@ -252,7 +254,6 @@ function renderMarkdown(text) {
 // ── Data plan card ────────────────────────────────────────────────────────────
 
 function renderDataPlan(plan) {
-  const sourceLabel = { ooi_api: "OOI M2M API", earthscope: "EarthScope FDSN", pi_html: "PI Portal" };
   const tr = plan.time_range;
   const period = tr ? `${tr.start?.slice(0, 10) ?? "?"} → ${tr.end?.slice(0, 10) ?? "?"}` : "—";
   const sizeEst = estimateDataSize(plan);
@@ -260,7 +261,7 @@ function renderDataPlan(plan) {
   const instrRows = (plan.instruments || []).map(inst =>
     `<div class="script-instr-row">
       <span class="script-instr-name">${inst.name || inst.id}</span>
-      <span class="script-instr-source">${sourceLabel[inst.source] || inst.source}</span>
+      <span class="script-instr-source">${SOURCE_LABEL[inst.source] || inst.source}</span>
     </div>`
   ).join("");
 
@@ -371,7 +372,6 @@ const PI_BASE_URLS = {
   "PI-QNTSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
   "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
-  "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
   "PI-COVIS":        "https://oceanobservatories.org/pi-instrument/cabled-array-vent-imaging-sonar-covis/",
   "PI-DAS-OPTASENSE":"http://piweb.ooirsn.uw.edu/das/data/Optasense/",
   "PI-DAS24":        "http://piweb.ooirsn.uw.edu/das24/data/",
@@ -451,7 +451,7 @@ function generateDataScript(plan) {
       fns.push([
         `def ${fnName}():`,
         `    """${inst.name} (${inst.type}) — EarthScope FDSN"""`,
-        `    client = FDSNClient("IRIS")`,
+        `    client = FDSNClient("EARTHSCOPE")`,
         `    st = client.get_waveforms(`,
         `        network="${network}", station="${station}",`,
         `        location="*", channel="${channel}",`,
@@ -736,7 +736,7 @@ function generateScript(instruments, query) {
     if (c.source === "earthscope") {
       const station = id.replace("EARTHSCOPE-OO-", "");
       const cfg = ES_CHANNELS[c.type] || ES_CHANNELS.seismometer;
-      lines.push(`client = FDSNClient("IRIS")`);
+      lines.push(`client = FDSNClient("EARTHSCOPE")`);
       lines.push(`st = client.get_waveforms(`);
       lines.push(`    network="OO", station="${station}", location="*",`);
       lines.push(`    channel="${cfg.channel}",`);
@@ -864,7 +864,7 @@ function renderScriptInChat(chunks, query, prebuiltCode = null) {
           Copy
         </button>
       </div>
-      <pre class="code-card-pre">${highlight(code)}</pre>
+      <pre class="code-card-pre"></pre>
       <div class="code-card-footer">
         <a class="code-download-btn" download="${filename}" href="#">
           <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
@@ -875,6 +875,7 @@ function renderScriptInChat(chunks, query, prebuiltCode = null) {
         <span class="code-size-hint">${sizeText}</span>
       </div>
     </div>`;
+  contentEl.querySelector(".code-card-pre").innerHTML = highlight(code);
 
   const copyBtn = contentEl.querySelector(".code-copy-btn");
   const origInner = copyBtn.innerHTML;
@@ -898,7 +899,6 @@ const PI_PAGES = {
   "PI-QNTSRA101":    "https://oceanobservatories.org/pi-instrument/marum-quantification-sonar-southern-hydrate-ridge/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
   "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
-  "PI-A0ABPA301":    "https://oceanobservatories.org/pi-instrument/a-0-a-calibrated-pressure-instrument/",
   "PI-COVIS":        "https://oceanobservatories.org/pi-instrument/cabled-array-vent-imaging-sonar-covis/",
   "PI-DAS-OPTASENSE":"http://piweb.ooirsn.uw.edu/das/data/Optasense/",
   "PI-DAS24":        "https://oceanobservatories.org/pi-instrument/rapid-multiplexed-distributed-acoustic-sensing-das-at-the-ocean-observatory-initiative-ooi-regional-cabled-array-rca/",
@@ -983,7 +983,7 @@ function renderInstruments(chunks) {
     card.innerHTML = `
       <div class="instrument-card-name">${c.title}</div>
       <div class="instrument-card-meta">${c.location || ""}</div>
-      <span class="instrument-card-badge badge-${c.source}">${c.source}</span>
+      <span class="instrument-card-badge badge-${c.source}">${SOURCE_LABEL[c.source] || c.source || "Unknown"}</span>
     `;
     instrList.appendChild(card);
   });
@@ -997,8 +997,12 @@ function renderInstruments(chunks) {
     const card = document.createElement(url ? "a" : "div");
     card.className = "paper-card";
     if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
+    const paperTitle = (() => {
+      const m = c.id.match(/paper::pdf::.+ - \d{4} - (.+?)::chunk\d+/);
+      return m ? m[1] : c.title;
+    })();
     card.innerHTML = `
-      <div class="paper-card-title">${c.title}</div>
+      <div class="paper-card-title">${paperTitle}</div>
       <span class="paper-card-citation">${buildCitation(c)}</span>
     `;
     paperList.appendChild(card);

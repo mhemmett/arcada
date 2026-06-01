@@ -2714,35 +2714,6 @@
       "start_date": "2018-07-29"
     },
     {
-      "id": "PI-A0ABPA301",
-      "name": "Axial Seamount Central Caldera A-0-A Calibrated Pressure Instrument (A0A)",
-      "type": "pressure",
-      "source": "pi_html",
-      "pi_base_url": "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
-      "ooi_page": "https://oceanobservatories.org/pi-instrument/a-0-a-calibrated-pressure-instrument/",
-      "instrument_code": "A0ABPA301",
-      "location": "Axial Seamount Central Caldera",
-      "latitude": 45.9549,
-      "longitude": -130.0089,
-      "depth_m": 1530,
-      "description": "Novel calibrated pressure sensor (Dr. William Wilcock and Dana Manalang, UW APL) at Axial Seamount Central Caldera (RS03CCAL), node MJ03F. Contains two Paroscientific pressure transducers that periodically switch between ocean pressure and an internal reference barometer chamber to remove long-term drift. Measures volcanic deformation and inflation/deflation cycles at Axial Seamount. Installed July 5, 2019.",
-      "keywords": [
-        "pressure",
-        "seafloor",
-        "deformation",
-        "geodesy",
-        "paroscientific",
-        "calibrated",
-        "a0a",
-        "eruption",
-        "inflation",
-        "axial seamount central caldera"
-      ],
-      "format": "CSV-format .dat files with UTC timestamps and pressure period counts",
-      "directory_pattern": "{YYYY}/{MM}/A0ABPA301_data_IP_PORT_{YYYYMMDD}T{HHMMSS}_UTC.dat",
-      "start_date": "2019-07-05"
-    },
-    {
       "id": "PI-CTDPFA110",
       "name": "ASHES PI CTD (CTDPFA110)",
       "type": "ctd",
