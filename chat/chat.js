@@ -1,23 +1,14 @@
 /**
  * aRCADA chat frontend
- * Hybrid BM25 + semantic retrieval, multi-turn conversation,
- * intent classification, and GitHub Actions data pull.
+ * BM25 retrieval, multi-turn conversation, intent classification.
  */
 
 let CONFIG = {};
 let CHUNKS = [];
-let EMBEDDINGS = null;
-let EMBED_DIM  = 768;
 let miniSearch = null;
 let WORKER_URL = "";
-let PASSWORD   = "";
 let INSTRUMENT_CATALOG = [];
 
-// ── Conversation state ────────────────────────────────────────────────────────
-
-let CONV_STATE      = "idle";   // "idle" | "awaiting_clarification"
-let PENDING_QUERY   = null;
-let PENDING_CONTEXT = null;
 // History in Gemini format: [{role:"user"|"model", parts:[{text}]}]
 let HISTORY = [];
 
@@ -67,19 +58,8 @@ async function boot() {
   initTheme();
   CONFIG     = await fetch("config.json").then(r => r.json());
   WORKER_URL = CONFIG.workerUrl;
-  EMBED_DIM  = CONFIG.embedDim || 768;
-
-  // Probe worker; show password gate if 401
-  const accessible = await probeWorker();
-  if (!accessible) await promptPassword();
-
   setStatus("Loading catalog…");
-  [CHUNKS, EMBEDDINGS] = await Promise.all([
-    fetch("../public/chunks.json").then(r => r.json()),
-    fetch("../public/embeddings.bin")
-      .then(r => r.arrayBuffer())
-      .then(buf => new Float32Array(buf)),
-  ]);
+  CHUNKS = await fetch("../public/chunks.json").then(r => r.json());
   setStatus("");
 
   // Build deduplicated instrument-only catalog for /plan validation
@@ -99,7 +79,15 @@ async function boot() {
     storeFields: ["title", "type", "source", "location"],
     searchOptions: { boost: { title: 2, keywords: 1.5 }, fuzzy: 0.2 },
   });
-  miniSearch.addAll(CHUNKS.map((c, i) => ({ ...c, miniSearchId: i })));
+  const seen = new Set();
+  const uniqueChunks = CHUNKS.filter(c => {
+    if (seen.has(c.id)) return false;
+    seen.add(c.id);
+    return true;
+  });
+  miniSearch.addAll(
+    uniqueChunks.map((c, i) => ({ ...c, miniSearchId: i }))
+  );
 
   document.getElementById("inputForm").addEventListener("submit", onSubmit);
   document.querySelectorAll(".mode-btn").forEach(btn => {
@@ -114,9 +102,6 @@ async function boot() {
       document.getElementById("queryInput").placeholder = placeholders[CURRENT_MODE] || "";
     });
   });
-  document.getElementById("modalClose").addEventListener("click", () => {
-    document.getElementById("modalOverlay").hidden = true;
-  });
   document.querySelectorAll(".example-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.getElementById("queryInput").value = btn.dataset.query;
@@ -128,42 +113,13 @@ async function boot() {
   showWelcome();
 }
 
-// ── Password gate ─────────────────────────────────────────────────────────────
+// ── Worker health check ───────────────────────────────────────────────────────
 
 async function probeWorker() {
   try {
-    const headers = {};
-    if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
-    const r = await fetch(WORKER_URL + "/health", { headers });
-    return r.status !== 401;
-  } catch { return true; }
-}
-
-function promptPassword() {
-  return new Promise(resolve => {
-    const gate  = document.getElementById("passwordGate");
-    const form  = document.getElementById("passwordForm");
-    const errEl = document.getElementById("passwordError");
-    const input = document.getElementById("passwordInput");
-    gate.hidden = false;
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pw = input.value.trim();
-      if (!pw) return;
-      PASSWORD = pw;
-      const ok = await probeWorker();
-      if (ok) {
-        gate.hidden  = true;
-        errEl.hidden = true;
-        resolve();
-      } else {
-        PASSWORD    = "";
-        input.value = "";
-        errEl.hidden = false;
-      }
-    });
-  });
+    const r = await fetch(WORKER_URL + "/health");
+    return r.ok;
+  } catch { return false; }
 }
 
 // ── Welcome message ───────────────────────────────────────────────────────────
@@ -182,61 +138,14 @@ function bm25Search(query, k = 10) {
   return miniSearch.search(query).slice(0, k).map(r => ({ idx: r.id, score: r.score }));
 }
 
-async function semanticSearch(query, k = 10) {
-  const res  = await workerPost("/embed", { text: query });
-  const qvec = new Float32Array(res.embedding);
-  l2Normalize(qvec);
-
-  const N = EMBEDDINGS.length / EMBED_DIM;
-  const scores = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    let dot = 0;
-    const off = i * EMBED_DIM;
-    for (let d = 0; d < EMBED_DIM; d++) dot += qvec[d] * EMBEDDINGS[off + d];
-    scores[i] = dot;
-  }
-  return Array.from(scores)
-    .map((s, i) => ({ idx: i, score: s }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, k);
-}
-
-function hybridFuse(bm25, semantic, k = CONFIG.topK || 6) {
-  const map = new Map();
-  bm25.forEach(({ idx }, rank)     => map.set(idx, (map.get(idx) || 0) + 1 / (rank + 1) * 0.5));
-  semantic.forEach(({ idx }, rank) => map.set(idx, (map.get(idx) || 0) + 1 / (rank + 1) * 0.5));
-  return [...map.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, k)
-    .map(([idx]) => CHUNKS[idx])
-    .filter(Boolean);
-}
-
-// For LITERATURE queries: prefer paper chunks, supplement with instruments if thin
-function paperBoostedContext(bm25Results, semanticResults, k = 10) {
-  const paperIdxSet = new Set(CHUNKS.map((c, i) => c.type === "paper" ? i : -1).filter(i => i >= 0));
-  const paperBm25     = bm25Results.filter(r => paperIdxSet.has(r.idx));
-  const paperSemantic = semanticResults.filter(r => paperIdxSet.has(r.idx));
-  const papers = hybridFuse(paperBm25, paperSemantic, k);
-  if (papers.length >= 4) return papers;
-  // Fewer than 4 paper hits — fall back to mixed results with a larger window
-  return hybridFuse(bm25Results, semanticResults, k);
-}
-
-function l2Normalize(vec) {
-  let norm = 0;
-  for (let i = 0; i < vec.length; i++) norm += vec[i] * vec[i];
-  norm = Math.sqrt(norm);
-  if (norm > 0) for (let i = 0; i < vec.length; i++) vec[i] /= norm;
-}
 
 // ── Worker calls ──────────────────────────────────────────────────────────────
 
 async function workerPost(path, body) {
-  const headers = { "Content-Type": "application/json" };
-  if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
   const r = await fetch(WORKER_URL + path, {
-    method: "POST", headers, body: JSON.stringify(body),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
   if (!r.ok) {
     if (r.status === 429) sessionStorage.setItem(RL_KEY, String(Date.now() + 15000));
@@ -245,20 +154,11 @@ async function workerPost(path, body) {
   return r.json();
 }
 
-async function workerGet(path) {
-  const headers = {};
-  if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
-  const r = await fetch(WORKER_URL + path, { headers });
-  if (!r.ok) throw new Error(`Worker ${path} returned ${r.status}`);
-  return r.json();
-}
-
 async function streamChat(query, context, history = []) {
   await throttle();
-  const headers = { "Content-Type": "application/json" };
-  if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
   return fetch(WORKER_URL + "/chat", {
-    method: "POST", headers,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, context, history }),
   });
 }
@@ -612,29 +512,6 @@ function showRelatedPapers(context) {
     </div>`;
 }
 
-// ── Download modal ────────────────────────────────────────────────────────────
-
-function showDownloadModal(metadata) {
-  const body = document.getElementById("modalBody");
-  const dl   = document.getElementById("downloadBtn");
-
-  const instruments = (metadata.instruments || []).map(i =>
-    `<li><strong>${i.instrument_name}</strong> — ${i.n_records} records, ${i.coverage_start?.slice(0, 10)} to ${i.coverage_end?.slice(0, 10)}${i.gaps?.length ? ` (${i.gaps.length} gap${i.gaps.length > 1 ? "s" : ""})` : ""}</li>`
-  ).join("");
-
-  body.innerHTML = `
-    <p>Your data package is ready. ${metadata.instruments?.length || 0} instrument${metadata.instruments?.length !== 1 ? "s" : ""}, ${metadata.total_records?.toLocaleString() || "?"} total records.</p>
-    <ul style="margin: 0.75rem 0 0.75rem 1.2rem; line-height: 1.8;">${instruments}</ul>
-    <p>Download the <code>.zarr</code> archive and accompanying <code>metadata.json</code> from the GitHub Actions artifact (requires GitHub account).</p>
-    <p style="margin-top:0.5rem;">Format: <code>Zarr v2</code> — open with <code>xarray.open_zarr()</code> or <code>zarr.open()</code>.</p>
-  `;
-
-  if (metadata.downloadUrl) { dl.href = metadata.downloadUrl; dl.hidden = false; }
-  else dl.hidden = true;
-
-  document.getElementById("modalOverlay").hidden = false;
-}
-
 // ── Script generation ─────────────────────────────────────────────────────────
 
 function generateScript(instruments) {
@@ -720,6 +597,38 @@ function highlight(code) {
              `<span class="tok-keyword">$1</span>`)
     .replace(/("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*')/g, `<span class="tok-string">$1</span>`)
     .replace(/\b(\d+)\b/g, `<span class="tok-number">$1</span>`);
+}
+
+// When top BM25 results are EarthScope seismometers, expand to include all
+// seismometers at the same broad location (e.g. all Axial caldera stations).
+function expandSeismometersByLocation(context, catalog) {
+  const instrMatches = context.filter(c =>
+    c.type !== "paper" && c.type !== "site-context" && c.type !== "script"
+  );
+  const topSeismic = instrMatches.slice(0, 4).filter(c => c.source === "earthscope");
+  if (!topSeismic.length) return context;
+
+  // Extract the first word of each matched location (e.g. "axial", "hydrate")
+  const locRoots = new Set(
+    topSeismic.map(c => (c.location || "").toLowerCase().split(/[\s,]+/)[0]).filter(w => w.length > 3)
+  );
+
+  const seenIds = new Set(context.map(c => c.id.replace(/::.*$/, "")));
+  const additions = catalog.filter(c => {
+    if (c.source !== "earthscope") return false;
+    if (seenIds.has(c.id)) return false;
+    const loc = (c.location || "").toLowerCase();
+    return [...locRoots].some(root => loc.startsWith(root));
+  });
+
+  return [...context, ...additions];
+}
+
+function clearScript() {
+  const hint    = document.getElementById("scriptHint");
+  const content = document.getElementById("scriptContent");
+  if (hint)    hint.style.display = "";
+  if (content) content.hidden = true;
 }
 
 function renderScript(chunks) {
@@ -815,11 +724,10 @@ function getPaperUrl(chunk) {
 // ── Instrument / paper panel ──────────────────────────────────────────────────
 
 function renderInstruments(chunks) {
-  const instrList     = document.getElementById("instrumentList");
-  const paperList     = document.getElementById("paperList");
-  const hint          = document.getElementById("instrumentHint");
-  const papersDivider = document.getElementById("papersDivider");
-  const papersTitle   = document.getElementById("papersTitle");
+  const instrList  = document.getElementById("instrumentList");
+  const paperList  = document.getElementById("paperList");
+  const instrHint  = document.getElementById("instrumentHint");
+  const papersHint = document.getElementById("papersHint");
 
   instrList.innerHTML = "";
   paperList.innerHTML = "";
@@ -827,15 +735,19 @@ function renderInstruments(chunks) {
   const instruments = chunks.filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script");
   const papers      = chunks.filter(c => c.type === "paper");
 
-  if (hint) hint.style.display = instruments.length ? "none" : "";
+  if (instrHint)  instrHint.style.display  = instruments.length ? "none" : "";
+  if (papersHint) papersHint.style.display = papers.length      ? "none" : "";
 
   const seenInstr = new Set();
-  instruments.forEach((c, i) => {
-    if (seenInstr.has(c.id)) return;
-    seenInstr.add(c.id);
+  let instrCount = 0;
+  instruments.forEach(c => {
+    const baseId = c.id.replace(/::.*$/, "");
+    if (seenInstr.has(baseId)) return;
+    seenInstr.add(baseId);
     const url  = getInstrumentUrl(c);
     const card = document.createElement(url ? "a" : "div");
-    card.className = `instrument-card ${i < 2 ? "primary" : "secondary"}`;
+    card.className = `instrument-card ${instrCount < 2 ? "primary" : "secondary"}`;
+    instrCount++;
     if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
     card.innerHTML = `
       <div class="instrument-card-name">${c.title}</div>
@@ -845,28 +757,21 @@ function renderInstruments(chunks) {
     instrList.appendChild(card);
   });
 
-  if (papers.length) {
-    papersDivider.hidden = false;
-    papersTitle.hidden   = false;
-    const seenPaper = new Set();
-    papers.forEach(c => {
-      const basePaperId = c.id.replace(/::chunk\d+$/, "");
-      if (seenPaper.has(basePaperId)) return;
-      seenPaper.add(basePaperId);
-      const url  = getPaperUrl(c);
-      const card = document.createElement(url ? "a" : "div");
-      card.className = "paper-card";
-      if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
-      card.innerHTML = `
-        <div class="paper-card-title">${c.title}</div>
-        <span class="paper-card-citation">${buildCitation(c)}</span>
-      `;
-      paperList.appendChild(card);
-    });
-  } else {
-    papersDivider.hidden = true;
-    papersTitle.hidden   = true;
-  }
+  const seenPaper = new Set();
+  papers.forEach(c => {
+    const basePaperId = c.id.replace(/::chunk\d+$/, "");
+    if (seenPaper.has(basePaperId)) return;
+    seenPaper.add(basePaperId);
+    const url  = getPaperUrl(c);
+    const card = document.createElement(url ? "a" : "div");
+    card.className = "paper-card";
+    if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
+    card.innerHTML = `
+      <div class="paper-card-title">${c.title}</div>
+      <span class="paper-card-citation">${buildCitation(c)}</span>
+    `;
+    paperList.appendChild(card);
+  });
 }
 
 function buildCitation(chunk) {
@@ -1038,11 +943,7 @@ async function onSubmit(e) {
   addMessage("user", query);
 
   try {
-    if (CONV_STATE === "awaiting_clarification") {
-      await handleClarificationReply(query);
-    } else {
-      await handleNewQuery(query);
-    }
+    await handleNewQuery(query);
   } catch (err) {
     setStatus("");
     addMessage("error", `Error: ${err.message}`);
@@ -1056,28 +957,26 @@ const CAPABILITY_RESPONSE = `**aRCADA** is your data assistant for the OOI Regio
 
 **Answer questions** about instruments, sites, and research — ask me anything about Axial Seamount, Hydrate Ridge, the ASHES vent field, or the Endurance Array.
 
-**Summarize published research** — ask "What papers have been published on Axial seismicity?" or "What research exists on methane seeps?" and I'll draw from a curated literature library.
+**Summarize published research** — switch to Literature Review mode and ask "What papers have been published on Axial seismicity?" or "What research exists on methane seeps?" I'll draw from a curated library of open-access papers.
 
-**Pull time-series data** — describe what you need in plain language (e.g. "hydrophone and pCO2 data from Hydrate Ridge, January–March 2021") and I'll identify the right instruments, build a data plan, and trigger a fetch job. Data is returned as Zarr archives.
+**Generate data pull scripts** — switch to Access Data mode and describe what you need. I'll identify the right instruments, show them in the left panel, and produce a ready-to-run Python script in the right panel you can download and run locally.
 
 **Instruments I can access:**
-- Ocean bottom seismometers (OBS) at Axial Seamount and Hydrate Ridge
-- Seafloor pressure sensors (BOTPT) for deformation and slow-slip
-- CTD profilers (temperature, salinity, pressure)
-- Hydrophones (acoustic signals, whale calls, bubble plumes)
-- pCO2 sensors near methane seep fields
-- PI-operated sonar and mass spectrometers via the UW piweb portal
+- Ocean bottom seismometers (OBS) at Axial Seamount and Hydrate Ridge via EarthScope FDSN
+- Seafloor pressure sensors (BOTPT) for deformation and slow-slip via OOI M2M API
+- CTD profilers (temperature, salinity, pressure) via OOI M2M API
+- Hydrophones (acoustic signals, whale calls, bubble plumes) via OOI M2M API
+- pCO2 sensors near methane seep fields via OOI M2M API
+- PI-operated sonar, cameras, and mass spectrometers via the UW piweb portal
 
 What would you like to explore?`;
 
 async function handleNewQuery(query) {
   let intent = classifyIntent(query);
-
-  // Mode overrides intent
   if (CURRENT_MODE === "literature") intent = "LITERATURE";
   else if (CURRENT_MODE === "data")  intent = "DATA_REQUEST";
 
-  // Capability questions: skip the API call entirely, render static response
+  // Capability questions: static response, no retrieval needed
   if (intent === "CAPABILITY") {
     const contentEl = addMessage("assistant", "");
     contentEl.innerHTML = renderMarkdown(CAPABILITY_RESPONSE);
@@ -1087,156 +986,44 @@ async function handleNewQuery(query) {
     return;
   }
 
-  // All other intents: run retrieval
+  // BM25 retrieval across all chunks
   setStatus("Searching catalog…");
-  const [bm25, semantic] = await Promise.all([
-    bm25Search(query, 12),
-    semanticSearch(query, 12),
-  ]);
-  const context = (intent === "LITERATURE")
-    ? paperBoostedContext(bm25, semantic)
-    : hybridFuse(bm25, semantic);
-  renderInstruments(context);
-  renderScript(context);
+  const bm25 = bm25Search(query, intent === "LITERATURE" ? 20 : 12);
 
-  // DATA_REQUEST: get AI acknowledgment (cheap /ack call) then build plan
+  // For literature: stable-float papers to the top (Array.sort is stable in V8)
+  const ranked = intent === "LITERATURE"
+    ? [...bm25].sort((a, b) => {
+        const pa = CHUNKS[a.idx]?.type === "paper" ? 1 : 0;
+        const pb = CHUNKS[b.idx]?.type === "paper" ? 1 : 0;
+        return pb - pa;
+      })
+    : bm25;
+  const context = ranked.slice(0, CONFIG.topK || 6).map(({ idx }) => CHUNKS[idx]);
+
+  // For data requests, expand seismometer results to cover all stations at the matched location
+  const displayContext = intent === "DATA_REQUEST"
+    ? expandSeismometersByLocation(context, INSTRUMENT_CATALOG)
+    : context;
+
+  renderInstruments(displayContext);
+
+  // Script panel only for data requests
   if (intent === "DATA_REQUEST") {
-    const seen = new Set();
-    const instrMatches = context
-      .filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script")
-      .filter(c => { const base = c.id.replace(/::.*$/, ""); return !seen.has(base) && seen.add(base); })
-      .slice(0, 6);
-
-    if (!instrMatches.length) {
-      addMessage("assistant", "No matching instruments found for this request. Try rephrasing or check the example queries.");
-      setStatus("");
-      return;
-    }
-
-    // Fire /ack immediately; render placeholder while it loads
-    const affirmEl = addMessage("assistant", "");
-    affirmEl.innerHTML = '<span class="thinking-indicator">Thinking<span class="thinking-dots"></span></span>';
-
-    setStatus("Building data plan…");
-
-    // Get AI acknowledgment — fast flash-lite call
-    await throttle();
-    const ack = await workerPost("/ack", {
-      query,
-      instruments: instrMatches.map(c => ({ name: c.name || c.title, location: c.location, type: c.type })),
-    }).then(r => r.ack || "").catch(() => "");
-    affirmEl.innerHTML = renderMarkdown(ack || instrMatches.map(c => `- ${c.name || c.title}`).join("\n"));
-
-    const affirmText = ack || `Found instruments: ${instrMatches.map(c => c.name || c.title).join(", ")}.`;
-    HISTORY.push({ role: "user",  parts: [{ text: query      }] });
-    HISTORY.push({ role: "model", parts: [{ text: affirmText }] });
-    if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
-
-    await proceedDataPull(query, context);
-    return;
+    renderScript(displayContext);
+  } else {
+    clearScript();
   }
 
-  // All other intents: quick ack, then stream full response
+  // Gemini response
   setStatus("Generating response…");
-
-  const ackEl = addMessage("assistant", "");
-  ackEl.innerHTML = '<span class="thinking-indicator">Thinking<span class="thinking-dots"></span></span>';
-
-  await throttle();
-  const preAckMatches = intent === "LITERATURE"
-    ? context.filter(c => c.type === "paper").slice(0, 4).map(c => ({ name: c.title }))
-    : context.filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script").slice(0, 4)
-        .map(c => ({ name: c.title || c.name, location: c.location }));
-  const preAck = await workerPost("/ack", {
-    query,
-    instruments: preAckMatches,
-    intent: intent === "LITERATURE" ? "literature" : "question",
-  }).then(r => r.ack || "").catch(() => "");
-  if (preAck) ackEl.innerHTML = renderMarkdown(preAck);
-  else ackEl.remove();
-
   const contentEl = addMessage("assistant", "");
   const historySnapshot = [...HISTORY];
   const fullText = await streamChatToElement(query, trimContext(context), contentEl, historySnapshot);
   setStatus("");
 
-  // Update history (cap at 8 turns = 16 entries)
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
   if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
-
-  // Non-data intents → answered, done
-  if (intent === "QUESTION" || intent === "LITERATURE") return;
-
-  // AMBIGUOUS: AI asked a clarifying question → wait for user response
-  if (responseHasQuestion(fullText)) {
-    CONV_STATE      = "awaiting_clarification";
-    PENDING_QUERY   = query;
-    PENDING_CONTEXT = context;
-    return;
-  }
-
-  // AMBIGUOUS with no clarifying question → pull data
-  await proceedDataPull(query, context);
-}
-
-async function handleClarificationReply(reply) {
-  setStatus("Generating response…");
-  const contentEl = addMessage("assistant", "");
-  const historySnapshot = [...HISTORY];
-  const fullText = await streamChatToElement(reply, trimContext(PENDING_CONTEXT || []), contentEl, historySnapshot);
-  setStatus("");
-
-  HISTORY.push({ role: "user",  parts: [{ text: reply    }] });
-  HISTORY.push({ role: "model", parts: [{ text: fullText }] });
-  if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
-
-  // AI still asking questions → stay in clarification mode
-  if (responseHasQuestion(fullText)) return;
-
-  // Clarification complete — merge and pull
-  CONV_STATE = "idle";
-  const combinedQuery = `${PENDING_QUERY}. User clarified: ${reply}`;
-  const context       = PENDING_CONTEXT;
-  PENDING_QUERY   = null;
-  PENDING_CONTEXT = null;
-  await proceedDataPull(combinedQuery, context);
-}
-
-async function proceedDataPull(query, context) {
-  setStatus("Building data plan…");
-
-  const seenPlan = new Set();
-  const planContext = context.filter(c => {
-    const base = c.id.replace(/::.*$/, "");
-    if (seenPlan.has(base)) return false;
-    seenPlan.add(base);
-    return true;
-  });
-
-  await throttle();
-  const { plan, debug } = await workerPost("/plan", { query, context: trimContext(planContext) });
-
-  if (!plan?.instruments?.length) {
-    setStatus("");
-    addMessage("assistant", "I couldn't identify specific instruments for that request. Try rephrasing, or check the example queries.");
-    return;
-  }
-
-  setStatus("");
-  const planEl = addMessage("assistant", "");
-  planEl.innerHTML = renderDataPlan(plan);
-
-  // Attach download handler
-  const btn = planEl.querySelector(".btn-download-script");
-  if (btn) {
-    btn.addEventListener("click", () => {
-      const script = generateDataScript(plan);
-      downloadFile(script, "arcada_data_pull.py", "text/x-python");
-    });
-  }
-
-  showRelatedPapers(context);
 }
 
 

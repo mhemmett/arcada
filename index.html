@@ -1737,7 +1737,7 @@
     setTimeout(() => {
       const aiMsg = document.createElement('div');
       aiMsg.className = 'chat-msg';
-      aiMsg.innerHTML = `<div class="chat-avatar">AI</div><div class="chat-bubble">This is a demo interface. In the live system, aRCADA would map your query to the appropriate RCA instrument using RAG, execute the correct data pull script, and return structured results with metadata. <br><br><span style="color:var(--text3);font-size:0.7rem;">→ Try one of the example queries above to see sample responses.</span></div>`;
+      aiMsg.innerHTML = `<div class="chat-avatar">AI</div><div class="chat-bubble">This is a demo interface. In the live system, aRCADA maps your query to the relevant RCA instruments, surfaces published literature, and generates a ready-to-run Python script for downloading the data locally. <br><br><span style="color:var(--text3);font-size:0.7rem;">→ Try one of the example queries above to see sample responses.</span></div>`;
       area.appendChild(aiMsg);
       area.scrollTop = area.scrollHeight;
     }, 600);
