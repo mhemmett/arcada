@@ -1259,23 +1259,18 @@ async function handleNewQuery(query) {
   const fullText = await streamChatToElement(query, trimContext(context), contentEl, historySnapshot);
   setStatus("");
 
-  // For data requests, extract any ```python block Gemini produced.
-  // Re-render just the explanation text in the bubble, then show code card.
-  let scriptCode = null;
+  // Strip any accidental ```python block from Gemini's prose before rendering
   if (intent === "DATA_REQUEST") {
-    const { explanation, code } = extractCodeBlock(fullText);
-    if (code) {
-      scriptCode = code;
-      contentEl.innerHTML = renderMarkdown(explanation);
-    }
+    const { explanation } = extractCodeBlock(fullText);
+    if (explanation !== fullText) contentEl.innerHTML = renderMarkdown(explanation);
   }
 
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
   HISTORY = pruneHistory(HISTORY);
 
-  // Render data pull script inline after the assistant response
-  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query, scriptCode);
+  // Render data pull script inline using the catalog-driven template
+  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query);
 }
 
 
