@@ -147,20 +147,50 @@ function makeChunks() {
   // Papers with full-text chunks get richer coverage; track their DOIs so we
   // don't also add the abstract-only Zotero chunk (redundant if full text exists).
   const pdfCoveredDois = new Set();
+
+  // Build DOI → paper lookup so unmatched PDF chunks can recover metadata
+  const doiLookup = {};
+  if (PAPERS) {
+    for (const p of PAPERS.papers) {
+      if (p.doi) doiLookup[p.doi.toLowerCase()] = p;
+    }
+  }
+
   if (PDF_CHUNKS) {
     for (const c of PDF_CHUNKS.chunks) {
       if (c.doi) pdfCoveredDois.add(c.doi);
+
       // For PDFs without a Zotero match, the embedded PDF title metadata is often
       // garbled (e.g. "Author   Year   Title" or scanned header text). The chunk ID
       // is always derived from the clean Zotero-export filename convention
       // "Authors - Year - Title.pdf", so extract the title from there instead.
       const idTitleMatch = c.id.match(/^paper::pdf::.+ - \d{4} - (.+?)::chunk\d+$/);
       const cleanTitle = idTitleMatch ? idTitleMatch[1] : c.title;
+
+      // If chunk-pdfs.py couldn't match this PDF to Zotero (no journal/year/author),
+      // try to recover metadata by finding a DOI in the chunk text and looking it up.
+      let meta = { year: c.year, journal: c.journal, first_author: c.first_author, doi: c.doi };
+      if (!meta.journal || !meta.year) {
+        const doiMatch = c.text.match(/\b(10\.\d{4,}\/[^\s,)\]"]+)/);
+        if (doiMatch) {
+          const found = doiLookup[doiMatch[1].toLowerCase()];
+          if (found) {
+            meta = {
+              doi:          found.doi          || meta.doi,
+              year:         found.year         || meta.year,
+              journal:      found.journal      || meta.journal,
+              first_author: found.first_author || meta.first_author,
+            };
+            if (meta.doi) pdfCoveredDois.add(meta.doi);
+          }
+        }
+      }
+
       const header = [
         cleanTitle,
-        c.first_author ? `${c.first_author}` : null,
-        c.year         ? `(${c.year})`        : null,
-        c.journal      ? `— ${c.journal}`     : null,
+        meta.first_author ? `${meta.first_author}` : null,
+        meta.year         ? `(${meta.year})`        : null,
+        meta.journal      ? `— ${meta.journal}`     : null,
       ].filter(Boolean).join(" ");
       chunks.push({
         id:           c.id,
@@ -169,9 +199,10 @@ function makeChunks() {
         source:       "pdf",
         location:     null,
         keywords:     c.tags || [],
-        year:         c.year || null,
-        journal:      c.journal || null,
-        first_author: c.first_author || null,
+        doi:          meta.doi          || null,
+        year:         meta.year         || null,
+        journal:      meta.journal      || null,
+        first_author: meta.first_author || null,
         text:         c.text,
         embedText:    `From "${header}":\n\n${c.text}`,
         linked_instruments: c.linked_instruments || [],
