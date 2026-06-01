@@ -369,7 +369,6 @@ const STREAM_BY_TYPE = {
 const PI_BASE_URLS = {
   "PI-OVRSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/",
   "PI-QNTSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
-  "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
   "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
   "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
@@ -897,7 +896,6 @@ function renderScriptInChat(chunks, query, prebuiltCode = null) {
 const PI_PAGES = {
   "PI-OVRSRA101":    "https://oceanobservatories.org/pi-instrument/marum-southern-hydrate-ridge-overview-sonar-ovrsra101/",
   "PI-QNTSRA101":    "https://oceanobservatories.org/pi-instrument/marum-quantification-sonar-southern-hydrate-ridge/",
-  "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
   "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
   "PI-A0ABPA301":    "https://oceanobservatories.org/pi-instrument/a-0-a-calibrated-pressure-instrument/",
@@ -1261,23 +1259,18 @@ async function handleNewQuery(query) {
   const fullText = await streamChatToElement(query, trimContext(context), contentEl, historySnapshot);
   setStatus("");
 
-  // For data requests, extract any ```python block Gemini produced.
-  // Re-render just the explanation text in the bubble, then show code card.
-  let scriptCode = null;
+  // Strip any accidental ```python block from Gemini's prose before rendering
   if (intent === "DATA_REQUEST") {
-    const { explanation, code } = extractCodeBlock(fullText);
-    if (code) {
-      scriptCode = code;
-      contentEl.innerHTML = renderMarkdown(explanation);
-    }
+    const { explanation } = extractCodeBlock(fullText);
+    if (explanation !== fullText) contentEl.innerHTML = renderMarkdown(explanation);
   }
 
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
   HISTORY = pruneHistory(HISTORY);
 
-  // Render data pull script inline after the assistant response
-  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query, scriptCode);
+  // Render data pull script inline using the catalog-driven template
+  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query);
 }
 
 

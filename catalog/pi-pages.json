@@ -22,20 +22,6 @@
       "notes": "Data stored as burst files. Each directory is a measurement window."
     },
     {
-      "id": "PI-RASSP",
-      "instrument_code": "RASSP",
-      "name": "Fluid and Gas Sampler (RASSP)",
-      "base_url": "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
-      "index_type": "apache_directory",
-      "directory_pattern": "{YYYY}/{MM}/",
-      "file_extension": ".txt",
-      "file_format": "text",
-      "encoding_variants": ["utf-8"],
-      "parse_strategy": "fixed_width_or_csv",
-      "time_resolution": "per_sample",
-      "notes": "Discrete fluid samples from Hydrate Ridge and ASHES. Contains geochemistry data."
-    },
-    {
       "id": "PI-CTDPFA110",
       "instrument_code": "CTDPFA110",
       "name": "ASHES PI CTD",
