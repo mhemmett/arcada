@@ -972,10 +972,11 @@ function renderInstruments(chunks) {
     card.className = `instrument-card ${instrCount < 2 ? "primary" : "secondary"}`;
     instrCount++;
     if (url) { card.href = url; card.target = "_blank"; card.rel = "noopener noreferrer"; }
+    const src = c.source || (c.id.replace(/::.*$/, "").startsWith("PI-") ? "pi_html" : null);
     card.innerHTML = `
       <div class="instrument-card-name">${c.title}</div>
       <div class="instrument-card-meta">${c.location || ""}</div>
-      <span class="instrument-card-badge badge-${c.source}">${SOURCE_LABEL[c.source] || c.source || "Unknown"}</span>
+      <span class="instrument-card-badge badge-${src}">${SOURCE_LABEL[src] || src || "Unknown"}</span>
     `;
     instrList.appendChild(card);
   });
@@ -1017,20 +1018,12 @@ function buildCitation(chunk) {
     const firstLast = rawAuthors.split(/ and | et al\.?/i)[0].split(",")[0].trim();
     const rest = rawAuthors.includes(" and ") ? rawAuthors.split(" and ").slice(1).join(" and ").trim() : null;
     const authorStr = rest ? `${firstLast} & ${rest.split(",")[0].trim()}` : firstLast;
-    const doiMatch = (chunk.text || "").match(/https?:\/\/doi\.org\/(10\.[^\s,)\]]+)/);
-    const fb = [authorStr, year];
-    if (doiMatch) fb.push(`doi:${doiMatch[1].slice(0, 30)}`);
-    return fb.join(" · ");
+    return [authorStr, year].join(" · ");
   }
 
-  // Final fallback: extract year/DOI from text
-  const text = chunk.text || "";
-  const yearMatch = text.match(/\b(20[0-2]\d|199\d)\b/);
-  const doiMatch  = text.match(/https?:\/\/doi\.org\/(10\.[^\s,)\]]+)/);
-  const fb = [];
-  if (doiMatch)       fb.push(`doi:${doiMatch[1].slice(0, 35)}`);
-  else if (yearMatch) fb.push(yearMatch[1]);
-  return fb.join(" · ") || "PDF";
+  // Final fallback: extract year from text
+  const yearMatch = (chunk.text || "").match(/\b(20[0-2]\d|199\d)\b/);
+  return yearMatch ? yearMatch[1] : "PDF";
 }
 
 const JOURNAL_ABBREVS = {
