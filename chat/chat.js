@@ -6,6 +6,8 @@
 let CONFIG = {};
 let CHUNKS = [];
 let miniSearch = null;
+let paperSearch = null;   // separate index: one document per paper, equal weight
+let PAPER_DOCS = [];      // parallel array to paperSearch entries
 let WORKER_URL = "";
 let INSTRUMENT_CATALOG = [];
 
@@ -73,6 +75,7 @@ async function boot() {
     return true;
   }).map(c => ({ ...c, id: c.id.replace(/::.*$/, "") }));
 
+  // Main instrument index — one entry per chunk (papers excluded for fairness)
   miniSearch = new MiniSearch({
     idField: "miniSearchId",
     fields: ["title", "text", "keywords", "type", "location"],
@@ -86,8 +89,31 @@ async function boot() {
     return true;
   });
   miniSearch.addAll(
-    uniqueChunks.map((c, i) => ({ ...c, miniSearchId: i }))
+    uniqueChunks.filter(c => c.type !== "paper").map((c, i) => ({ ...c, miniSearchId: i }))
   );
+
+  // Paper index — one document per paper, text = all chunks concatenated (capped).
+  // Every paper gets exactly one vote regardless of PDF vs abstract-only.
+  paperSearch = new MiniSearch({
+    idField: "paperIdx",
+    fields: ["title", "text", "keywords"],
+    storeFields: ["title"],
+    searchOptions: { boost: { title: 3, keywords: 1.5 }, fuzzy: 0.2 },
+  });
+  const paperMap = new Map(); // baseId → aggregated doc
+  CHUNKS.filter(c => c.type === "paper").forEach(c => {
+    const base = c.id.replace(/::chunk\d+$/, "");
+    if (!paperMap.has(base)) {
+      paperMap.set(base, { ...c, id: base, text: "", _chunkTexts: [] });
+    }
+    paperMap.get(base)._chunkTexts.push(c.text || "");
+  });
+  PAPER_DOCS = [...paperMap.values()].map((doc, i) => ({
+    ...doc,
+    text: doc._chunkTexts.join(" ").slice(0, 3000), // cap at ~600 tokens
+    paperIdx: i,
+  }));
+  paperSearch.addAll(PAPER_DOCS);
 
   document.getElementById("inputForm").addEventListener("submit", onSubmit);
   document.querySelectorAll(".mode-btn").forEach(btn => {
@@ -136,6 +162,10 @@ function showWelcome() {
 
 function bm25Search(query, k = 10) {
   return miniSearch.search(query).slice(0, k).map(r => ({ idx: r.id, score: r.score }));
+}
+
+function paperBm25Search(query, k = 4) {
+  return paperSearch.search(query).slice(0, k).map(r => PAPER_DOCS[r.id]);
 }
 
 
@@ -987,26 +1017,11 @@ async function handleNewQuery(query) {
   }
 
   // BM25 retrieval across all chunks
-  // Always retrieve a broad pool, then split into top instruments and top papers
-  // so both panels populate regardless of mode.
+  // Retrieve instruments and papers from separate indexes so every paper
+  // has equal weight regardless of chunk count.
   setStatus("Searching catalog…");
-  const bm25 = bm25Search(query, 30);
-
-  const isInstr = c => c && c.type !== "paper" && c.type !== "site-context" && c.type !== "script";
-  const isPaper = c => c?.type === "paper";
-
-  const instrResults = bm25.filter(({ idx }) => isInstr(CHUNKS[idx])).slice(0, 8);
-  const seenPapers = new Set();
-  const paperResults = bm25
-    .filter(({ idx }) => isPaper(CHUNKS[idx]))
-    .filter(({ idx }) => {
-      const base = CHUNKS[idx]?.id.replace(/::chunk\d+$/, "");
-      return !seenPapers.has(base) && seenPapers.add(base);
-    })
-    .slice(0, 4);
-
-  const instrChunks = instrResults.map(({ idx }) => CHUNKS[idx]);
-  const paperChunks = paperResults.map(({ idx }) => CHUNKS[idx]);
+  const instrChunks = bm25Search(query, 8).map(({ idx }) => CHUNKS[idx]).filter(Boolean);
+  const paperChunks = paperBm25Search(query, 4);
 
   // Lead with papers for literature mode, instruments otherwise
   const context = intent === "LITERATURE"
