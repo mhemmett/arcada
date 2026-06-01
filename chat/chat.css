@@ -571,6 +571,8 @@ a.paper-card:hover { border-color: var(--teal); background: var(--paper-hover); 
 .submit-btn:hover  { background: var(--accent-dim); }
 .submit-btn:active { transform: scale(0.96); }
 .submit-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+[data-theme="dark"] .submit-btn { background: var(--teal); color: var(--bg); }
+[data-theme="dark"] .submit-btn:hover { background: #0097b8; }
 
 .input-note { font-size: 0.72rem; color: var(--text-faint); line-height: 1.5; }
 
