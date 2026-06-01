@@ -514,75 +514,224 @@ function showRelatedPapers(context) {
 
 // ── Script generation ─────────────────────────────────────────────────────────
 
-function generateScript(instruments) {
+// OOI M2M stream names and sample rates by instrument class (last alpha chars of sensor code)
+const OOI_STREAMS = {
+  CTDPFL: { stream: "ctdpf_j_cspp_instrument",       method: "telemetered", hz: 1,     bps: 50  },
+  CTDPFA: { stream: "ctdpf_sbe43_sample",             method: "telemetered", hz: 1,     bps: 50  },
+  CTDPFB: { stream: "ctdpf_sbe43_sample",             method: "telemetered", hz: 1,     bps: 50  },
+  BOTPTA: { stream: "botpt_nano_sample",               method: "streamed",   hz: 1,     bps: 30  },
+  PRESTA: { stream: "prest_real_time",                 method: "streamed",   hz: 1,     bps: 30  },
+  PRESTB: { stream: "prest_real_time",                 method: "streamed",   hz: 1,     bps: 30  },
+  HYDBBA: { stream: "hydbb_noisy_sample",              method: "streamed",   hz: 64000, bps: 2   },
+  HYDLFA: { stream: "hydrophone_sample",               method: "streamed",   hz: 200,   bps: 2   },
+  NUTNRA: { stream: "nutnr_a_sample",                  method: "telemetered", hz: 0.001, bps: 200 },
+  PHSENA: { stream: "phsen_abcdef_metadata",           method: "telemetered", hz: 0.001, bps: 200 },
+  PCO2WA: { stream: "pco2w_b_sami_data_record",        method: "telemetered", hz: 0.001, bps: 200 },
+  DOSTAD: { stream: "do2_oxy_calphase",                method: "telemetered", hz: 1,     bps: 50  },
+  DOFSTA: { stream: "dofst_k_wfp_instrument",          method: "telemetered", hz: 1,     bps: 50  },
+  FLORTD: { stream: "flort_sample",                    method: "telemetered", hz: 1,     bps: 50  },
+  FLCDRA: { stream: "flcd_a_dcl_instrument",           method: "telemetered", hz: 1,     bps: 50  },
+  FLNTUA: { stream: "flntu_sample",                    method: "telemetered", hz: 1,     bps: 50  },
+  FLORDD: { stream: "flord_l_wfp_instrument",          method: "telemetered", hz: 1,     bps: 50  },
+  VELPTD: { stream: "velpt_ab_dcl_instrument",         method: "telemetered", hz: 1,     bps: 50  },
+  VEL3DA: { stream: "vel3d_b_wfp_instrument",          method: "telemetered", hz: 1,     bps: 50  },
+  VEL3DB: { stream: "vel3d_b_wfp_instrument",          method: "telemetered", hz: 1,     bps: 50  },
+  THSPHA: { stream: "thsph_sample",                   method: "streamed",   hz: 1,     bps: 50  },
+  TRHPHA: { stream: "trhph_sample",                   method: "streamed",   hz: 1,     bps: 50  },
+  TMPSFA: { stream: "tmpsf_a_dcl_instrument",          method: "streamed",   hz: 1,     bps: 50  },
+  HPIESA: { stream: "hpies_b_dcl_instrument",          method: "telemetered", hz: 0.002, bps: 200 },
+  ADCPTD: { stream: "adcp_velocity_glider",            method: "telemetered", hz: 0.017, bps: 500 },
+  ADCPSK: { stream: "adcp_velocity_glider",            method: "telemetered", hz: 0.017, bps: 500 },
+  ADCPTE: { stream: "adcp_velocity_earth",             method: "telemetered", hz: 0.017, bps: 500 },
+  VADCPA: { stream: "vadcp_b_dcl_instrument",          method: "telemetered", hz: 0.017, bps: 500 },
+  VADCPB: { stream: "vadcp_b_dcl_instrument",          method: "telemetered", hz: 0.017, bps: 500 },
+};
+
+// EarthScope channel codes by instrument type
+const ES_CHANNELS = {
+  seismometer: { channel: "BH?", hz: 25,  bps: 4 },
+  tiltmeter:   { channel: "BN?", hz: 1,   bps: 4 },
+  hydrophone:  { channel: "BH?", hz: 25,  bps: 4 },
+};
+
+function extractDates(query) {
+  const q = query || "";
+  const months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  const mshort = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+
+  // Named events
+  if (/2015.{0,25}eruption|eruption.{0,25}2015/i.test(q))
+    return { start: "2015-04-24", end: "2015-05-09", days: 15 };
+
+  // ISO dates: 2021-01-15
+  const iso = q.match(/(\d{4}-\d{2}-\d{2})/g);
+  if (iso?.length >= 2) {
+    const days = Math.round((new Date(iso[1]) - new Date(iso[0])) / 86400000);
+    return { start: iso[0], end: iso[1], days };
+  }
+
+  // Season + year
+  const seasons = { spring: ["03-01","05-31"], summer: ["06-01","08-31"], fall: ["09-01","11-30"], autumn: ["09-01","11-30"], winter: ["12-01","02-28"] };
+  for (const [name, [s, e]] of Object.entries(seasons)) {
+    const m = q.match(new RegExp(`${name}\\s+(\\d{4})`, 'i'));
+    if (m) return { start: `${m[1]}-${s}`, end: `${m[1]}-${e}`, days: 92 };
+  }
+
+  // "two weeks", "N weeks/days/months after/following"
+  const relMatch = q.match(/(\w+)\s+(week|day|month)s?\s+(?:after|following)/i);
+  if (relMatch) {
+    const words = { one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,two:2 };
+    const n = parseInt(relMatch[1]) || words[relMatch[1].toLowerCase()] || 2;
+    const unit = relMatch[2].toLowerCase();
+    const days = unit === 'day' ? n : unit === 'week' ? n * 7 : n * 30;
+    if (/2015.{0,15}eruption|eruption.{0,15}2015/i.test(q))
+      return { start: "2015-04-24", end: "2015-05-" + String(24 + days).padStart(2,"0"), days };
+    return { start: "START_DATE", end: "END_DATE", days };
+  }
+
+  // Month + year: "January 2021" or "Jan–Mar 2021"
+  for (let i = 0; i < 12; i++) {
+    const pat = new RegExp(`(${months[i]}|${mshort[i]})(?:[^\\w].*?)?\\s*(\\d{4})`, 'i');
+    const m = q.match(pat);
+    if (m) {
+      const yr = m[2], mo = String(i + 1).padStart(2, '0');
+      const lastDay = new Date(+yr, i + 1, 0).getDate();
+      return { start: `${yr}-${mo}-01`, end: `${yr}-${mo}-${lastDay}`, days: lastDay };
+    }
+  }
+
+  // "last N days/weeks"
+  const last = q.match(/last\s+(\d+)\s+(day|week|month)s?/i);
+  if (last) {
+    const n = parseInt(last[1]);
+    const unit = last[2].toLowerCase();
+    const days = unit === 'day' ? n : unit === 'week' ? n * 7 : n * 30;
+    const end = new Date(), start = new Date();
+    start.setDate(start.getDate() - days);
+    return { start: start.toISOString().slice(0,10), end: end.toISOString().slice(0,10), days };
+  }
+
+  // Default: last 30 days
+  const end = new Date(), start = new Date();
+  start.setDate(start.getDate() - 30);
+  return { start: start.toISOString().slice(0,10), end: end.toISOString().slice(0,10), days: 30 };
+}
+
+function fmtBytes(bytes) {
+  if (bytes < 1e6)  return `~${Math.round(bytes / 1e3)} KB`;
+  if (bytes < 1e9)  return `~${(bytes / 1e6).toFixed(1)} MB`;
+  return `~${(bytes / 1e9).toFixed(2)} GB`;
+}
+
+function estimateSize(instruments, days) {
+  let totalBytes = 0;
+  const seen = new Set();
+
+  for (const c of instruments) {
+    const baseId = c.id.replace(/::.*$/, "");
+    if (seen.has(baseId)) continue;
+    seen.add(baseId);
+
+    if (c.source === "earthscope") {
+      const cfg = ES_CHANNELS[c.type] || ES_CHANNELS.seismometer;
+      // 3 channels, compressed MiniSEED ~50% of raw
+      totalBytes += cfg.hz * cfg.bps * 3 * 86400 * days * 0.5;
+
+    } else if (c.source === "ooi_api") {
+      const cls = baseId.split("-").pop().replace(/\d+$/, "");
+      const cfg = OOI_STREAMS[cls];
+      if (cfg) totalBytes += cfg.hz * cfg.bps * 86400 * days;
+      else     totalBytes += 86400 * days * 50; // fallback: 50 bytes/sec
+
+    } else if (c.source === "pi_html") {
+      totalBytes += days * 5e6; // rough: 5 MB/day for PI portal data
+    }
+  }
+
+  return totalBytes;
+}
+
+function generateScript(instruments, query) {
+  const { start, end, days } = extractDates(query);
   const lines = [];
   const instr = instruments.slice(0, 2);
-
-  lines.push(`# aRCADA — auto-generated data pull script`);
-  lines.push(`# Instruments: ${instr.map(c => c.title).join(", ")}`);
-  lines.push(``);
 
   const needsObspy = instr.some(c => c.source === "earthscope");
   const needsOoi   = instr.some(c => c.source === "ooi_api");
   const needsPi    = instr.some(c => c.source === "pi_html");
 
+  lines.push(`# aRCADA — auto-generated data pull script`);
+  lines.push(`# ${instr.map(c => c.title).join(" | ")}`);
+  lines.push(``);
   lines.push(`import os, requests`);
   if (needsObspy) lines.push(`from obspy.clients.fdsn import Client as FDSNClient`);
   if (needsObspy) lines.push(`from obspy import UTCDateTime`);
   if (needsPi)    lines.push(`from bs4 import BeautifulSoup`);
   lines.push(``);
-  lines.push(`START = "2015-04-25T00:00:00"`);
-  lines.push(`END   = "2015-05-09T00:00:00"`);
+  lines.push(`START = "${start}T00:00:00"`);
+  lines.push(`END   = "${end}T23:59:59"`);
   lines.push(``);
+
+  if (needsOoi) {
+    lines.push(`OOI_USER  = os.environ["OOI_USERNAME"]`);
+    lines.push(`OOI_TOKEN = os.environ["OOI_TOKEN"]`);
+    lines.push(`BASE      = "https://ooinet.oceanobservatories.org/api/m2m/12576/sensor/inv"`);
+    lines.push(``);
+  }
 
   for (const c of instr) {
     const id = c.id.replace(/::.*$/, "");
-    lines.push(`# ── ${c.title} ──`);
+    lines.push(`# ── ${c.title} (${c.location || id}) ──`);
 
     if (c.source === "earthscope") {
-      const station = c.station || id.replace("EARTHSCOPE-OO-", "");
+      const station = id.replace("EARTHSCOPE-OO-", "");
+      const cfg = ES_CHANNELS[c.type] || ES_CHANNELS.seismometer;
       lines.push(`client = FDSNClient("IRIS")`);
       lines.push(`st = client.get_waveforms(`);
       lines.push(`    network="OO", station="${station}", location="*",`);
-      lines.push(`    channel="BH*",`);
+      lines.push(`    channel="${cfg.channel}",`);
       lines.push(`    starttime=UTCDateTime(START), endtime=UTCDateTime(END)`);
       lines.push(`)`);
       lines.push(`st.write("${station}.mseed", format="MSEED")`);
-      lines.push(`print(st)`);
+      lines.push(`print(f"Saved {len(st)} traces — ${station}")`);
 
     } else if (c.source === "ooi_api") {
       const segs = id.split("-");
-      const site = segs[0] || "SITE";
-      const node = segs[1] || "NODE";
-      const inst = segs.slice(2).join("-") || "INSTRUMENT";
-      lines.push(`OOI_USER  = os.environ["OOI_USERNAME"]`);
-      lines.push(`OOI_TOKEN = os.environ["OOI_TOKEN"]`);
-      lines.push(`url = (`);
-      lines.push(`    "https://ooinet.oceanobservatories.org/api/m2m/12576/sensor/inv"`);
-      lines.push(`    f"/${site}/${node}/${inst}/streamed/auto"`);
-      lines.push(`    f"?beginDT={START}&endDT={END}"`);
+      const subsite = segs[0];
+      const node    = segs[1];
+      const sensor  = segs.slice(2).join("-");
+      const cls     = segs[segs.length - 1].replace(/\d+$/, "");
+      const info    = OOI_STREAMS[cls] || { stream: "streamed_auto", method: "streamed" };
+      lines.push(`url = (BASE`);
+      lines.push(`    + f"/${subsite}/${node}/${sensor}"`);
+      lines.push(`    + f"/${info.method}/${info.stream}"`);
+      lines.push(`    + f"?beginDT={START}&endDT={END}"`);
       lines.push(`)`);
-      lines.push(`r = requests.get(url, auth=(OOI_USER, OOI_TOKEN))`);
+      lines.push(`r = requests.get(url, auth=(OOI_USER, OOI_TOKEN), timeout=60)`);
       lines.push(`r.raise_for_status()`);
-      lines.push(`with open("${id}.json", "w") as f:`);
-      lines.push(`    f.write(r.text)`);
-      lines.push(`print("Saved", len(r.json()), "records")`);
+      lines.push(`with open("${id}.json", "w") as f: f.write(r.text)`);
+      lines.push(`print(f"Saved {len(r.json())} records — ${id}")`);
 
     } else if (c.source === "pi_html") {
-      const base = c.pi_base_url || `http://piweb.ooirsn.uw.edu/${id.toLowerCase()}/`;
+      const base = c.pi_base_url;
       if (base) {
         lines.push(`base_url = "${base}"`);
         lines.push(`r = requests.get(base_url, timeout=30)`);
         lines.push(`soup = BeautifulSoup(r.text, "html.parser")`);
-        lines.push(`links = [a["href"] for a in soup.find_all("a", href=True)`);
-        lines.push(`         if not a["href"].startswith("?")]`);
-        lines.push(`print(f"Found {len(links)} entries at {base_url}")`);
+        lines.push(`files = [`);
+        lines.push(`    base_url + a["href"] for a in soup.find_all("a", href=True)`);
+        lines.push(`    if not a["href"].startswith(("?", "/", "http"))`);
+        lines.push(`]`);
+        lines.push(`print(f"Found {len(files)} files at {base_url}")`);
+        lines.push(`for f in files:`);
+        lines.push(`    name = f.split("/")[-1]`);
+        lines.push(`    r2 = requests.get(f, timeout=60)`);
+        lines.push(`    open(name, "wb").write(r2.content)`);
+        lines.push(`    print("  saved", name)`);
       } else {
-        lines.push(`# No programmatic URL available for this instrument.`);
-        lines.push(`# Data must be accessed manually.`);
+        lines.push(`# No programmatic URL for this instrument — access manually.`);
       }
     }
-
     lines.push(``);
   }
 
@@ -631,12 +780,13 @@ function clearScript() {
   if (content) content.hidden = true;
 }
 
-function renderScript(chunks) {
-  const hint    = document.getElementById("scriptHint");
-  const content = document.getElementById("scriptContent");
-  const pre     = document.getElementById("scriptPre");
-  const label   = document.getElementById("scriptLabel");
-  const dlBtn   = document.getElementById("scriptDownloadBtn");
+function renderScript(chunks, query) {
+  const hint     = document.getElementById("scriptHint");
+  const content  = document.getElementById("scriptContent");
+  const pre      = document.getElementById("scriptPre");
+  const label    = document.getElementById("scriptLabel");
+  const dlBtn    = document.getElementById("scriptDownloadBtn");
+  const sizeEl   = document.getElementById("scriptSizeEstimate");
 
   const seen = new Set();
   const instr = chunks
@@ -645,7 +795,8 @@ function renderScript(chunks) {
     .slice(0, 2);
   if (!instr.length) { hint.style.display = ""; content.hidden = true; return; }
 
-  const code = generateScript(instr);
+  const { start, end, days } = extractDates(query);
+  const code = generateScript(instr, query);
   hint.style.display = "none";
   content.hidden = false;
   label.textContent = instr.length === 1
@@ -656,6 +807,11 @@ function renderScript(chunks) {
   const blob = new Blob([code], { type: "text/x-python" });
   dlBtn.href = URL.createObjectURL(blob);
   dlBtn.download = label.textContent;
+
+  if (sizeEl) {
+    const bytes = estimateSize(instr, days);
+    sizeEl.textContent = `Est. download: ${fmtBytes(bytes)} over ${days} day${days !== 1 ? "s" : ""}`;
+  }
 }
 
 // ── URL helpers ───────────────────────────────────────────────────────────────
@@ -1022,7 +1178,7 @@ async function handleNewQuery(query) {
 
   // Script panel only for data requests
   if (intent === "DATA_REQUEST") {
-    renderScript(displayContext);
+    renderScript(displayContext, query);
   } else {
     clearScript();
   }
