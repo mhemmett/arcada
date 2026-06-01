@@ -2104,7 +2104,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-08-01"
+      "start_date": "2014-08-01",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXAS1/?starttime=2014-08-01T00:00:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-AXAS2",
@@ -2138,7 +2139,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-08-01"
+      "start_date": "2014-08-01",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXAS2/?starttime=2014-08-01T00:00:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-AXBA1",
@@ -2171,7 +2173,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-08-08"
+      "start_date": "2014-08-08",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXBA1/?starttime=2014-08-08T16:39:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-AXCC1",
@@ -2203,7 +2206,55 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-07-25"
+      "start_date": "2014-07-25",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXCC1/?starttime=2014-07-25T21:05:00&endtime=2599-12-31T23:59:59"
+    },
+    {
+      "id": "EARTHSCOPE-OO-AXCC2",
+      "name": "Axial Seamount Central Caldera Tiltmeter/Accelerometer Station AXCC2",
+      "type": "tiltmeter",
+      "source": "earthscope",
+      "network": "OO",
+      "station": "AXCC2",
+      "location": "Axial Seamount Central Caldera",
+      "latitude": 45.955001,
+      "longitude": -130.008745,
+      "depth_m": 1529.9,
+      "description": "Broadband accelerometer and tiltmeter station at Axial Seamount Central Caldera (retired 2021). Recorded volcanic deformation, caldera tilting, and acceleration during eruptive episodes. Channels include broadband accelerometer (BN*) and mass position (BK*/MK*) for long-period tilt.",
+      "keywords": [
+        "tiltmeter",
+        "accelerometer",
+        "seismometer",
+        "earthquake",
+        "seismic",
+        "axial seamount",
+        "volcano",
+        "eruption",
+        "deformation",
+        "tilt",
+        "axial seamount central caldera"
+      ],
+      "channels": [
+        "BNE",
+        "BNG",
+        "BNN",
+        "BNZ",
+        "BKA",
+        "BXG",
+        "MKA",
+        "MNE",
+        "MNG",
+        "MNN",
+        "MNZ",
+        "MXG"
+      ],
+      "sample_rates_hz": [
+        40,
+        8
+      ],
+      "start_date": "2018-07-06",
+      "end_date": "2021-08-27",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXCC2/?starttime=2018-07-06T07:00:00&endtime=2021-08-27T18:49:00"
     },
     {
       "id": "EARTHSCOPE-OO-AXEC1",
@@ -2235,7 +2286,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-08-01"
+      "start_date": "2014-08-01",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXEC1/?starttime=2014-08-01T00:00:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-AXEC2",
@@ -2267,7 +2319,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-07-23"
+      "start_date": "2014-07-23",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXEC2/?starttime=2014-07-23T22:50:02&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-AXEC3",
@@ -2299,7 +2352,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-08-01"
+      "start_date": "2014-08-01",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXEC3/?starttime=2014-08-01T00:00:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-AXID1",
@@ -2331,7 +2385,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-07-21"
+      "start_date": "2014-07-21",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/AXID1/?starttime=2014-07-21T06:36:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-HYS11",
@@ -2363,7 +2418,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-09-01"
+      "start_date": "2014-09-01",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/HYS11/?starttime=2014-09-01T12:03:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-HYS12",
@@ -2395,7 +2451,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-09-01"
+      "start_date": "2014-09-01",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/HYS12/?starttime=2014-09-01T15:17:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-HYS13",
@@ -2427,7 +2484,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2022-08-21"
+      "start_date": "2022-08-21",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/HYS13/?starttime=2014-08-01T00:00:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-HYS14",
@@ -2459,7 +2517,8 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-09-07"
+      "start_date": "2014-09-07",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/HYS14/?starttime=2014-09-07T10:22:00&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "EARTHSCOPE-OO-HYSB1",
@@ -2491,32 +2550,36 @@
       "sample_rates_hz": [
         40
       ],
-      "start_date": "2014-09-13"
+      "start_date": "2014-09-13",
+      "fdsn_url": "https://ds.iris.edu/mda/OO/HYSB1/?starttime=2014-09-13T00:00:01&endtime=2599-12-31T23:59:59"
     },
     {
       "id": "PI-OVRSRA101",
-      "name": "Hydrate Ridge Scanning Sonar (DIDSON/OVRSRA)",
+      "name": "Hydrate Ridge MARUM Overview Sonar (OVRSRA101)",
       "type": "sonar",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/marum-southern-hydrate-ridge-overview-sonar-ovrsra101/",
       "instrument_code": "OVRSRA101",
       "location": "Southern Hydrate Ridge Summit",
       "latitude": 44.5691,
       "longitude": -125.1479,
       "depth_m": 775,
-      "description": "High-frequency scanning sonar (DIDSON) imaging methane bubble plumes rising from hydrate ridge seafloor. Data stored on PI web server.",
+      "description": "Rotating multibeam echosounder (350 kHz center frequency, adjustable 200–700 kHz) mounted on a 3 m tripod with a 360° rotator at Southern Hydrate Ridge Summit (RS01SUM2), node MJ01B. Performs bi-hourly hemispherical water column scans over a 200 m radius to detect and map methane bubble plumes rising from the seafloor. Developed by Dr. Yann Marcon and Prof. Gerhard Bohrmann (MARUM, University of Bremen), funded by German BMBF.",
       "keywords": [
         "sonar",
-        "didson",
+        "multibeam",
+        "echosounder",
         "bubble",
         "plume",
         "methane",
         "seep",
         "acoustic",
         "imaging",
-        "hydrate ridge"
+        "hydrate ridge",
+        "marum"
       ],
-      "format": "binary .wc files",
+      "format": "Binary .wc files",
       "directory_pattern": "{YYYY}/{MM}/{YYYY-MM-DD_HH-MM-SS}/data/",
       "start_date": "2015-06-01"
     },
@@ -2525,13 +2588,13 @@
       "name": "ASHES Seafloor Mass Spectrometer (MASSP)",
       "type": "mass_spectrometer",
       "source": "pi_html",
-      "pi_base_url": "http://piweb.ooirsn.uw.edu/marum/data/MASSP/",
+      "pi_base_url": null,
       "instrument_code": "MASSP",
       "location": "ASHES Hydrothermal Field, Axial Seamount",
       "latitude": 45.9337,
       "longitude": -130.0135,
       "depth_m": 1542,
-      "description": "Seafloor mass spectrometer measuring dissolved gases (H2, H2S, CO2, CH4) in hydrothermal vent fluids at ASHES",
+      "description": "Seafloor membrane inlet mass spectrometer measuring dissolved gases (H2, H2S, CO2, CH4) in hydrothermal vent fluids at ASHES vent field, Axial Seamount. Developed by MARUM, University of Bremen.",
       "keywords": [
         "mass spectrometer",
         "gas",
@@ -2574,23 +2637,26 @@
     },
     {
       "id": "PI-DAS24",
-      "name": "RCA Distributed Acoustic Sensing 2024 Deployment",
+      "name": "RCA Distributed Acoustic Sensing 2024 (RAPID) Deployment",
       "type": "das",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/das24/data/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/rapid-multiplexed-distributed-acoustic-sensing-das-at-the-ocean-observatory-initiative-ooi-regional-cabled-array-rca/",
       "instrument_code": "DAS24",
-      "location": "OOI Regional Cabled Array Fiber Optic Cable",
+      "location": "OOI Regional Cabled Array South Cable (shore to first optical repeater, ~95 km offshore)",
       "latitude": 45.0,
       "longitude": -128.0,
       "depth_m": null,
-      "description": "DAS deployment on the RCA fiber optic cable during 2024, with processed dphi (differential phase) data in HDF5 format.",
+      "description": "RAPID (2024) DAS experiment using an Alcatel Subsea Networks OptoDAS interrogator measuring fiber strain on the RCA South cable, from Pacific City shore station to the first optical repeater (~95 km offshore). Demonstrated DAS alongside active telecommunications on the same fiber. ~4 TB dataset. Contact Mitch Elend (melend@uw.edu) for hard drive access. Processed dphi (differential phase) data in HDF5 format.",
       "keywords": [
         "das",
         "distributed acoustic sensing",
         "fiber optic",
         "seismic",
         "strain",
-        "hdf5"
+        "hdf5",
+        "rapid",
+        "optodas"
       ],
       "format": "HDF5 in date directories (dphi/HHMMSS.hdf5)",
       "directory_pattern": "{YYYYMMDD}/dphi/",
@@ -2598,27 +2664,31 @@
     },
     {
       "id": "PI-DAS25",
-      "name": "RCA Distributed Acoustic Sensing 2025 Deployment",
+      "name": "RCA Multi-Span Distributed Acoustic Sensing 2025 Deployment",
       "type": "das",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/das25/data/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/multi-span-distributed-fiber-sensing-on-the-ocean-observatories-initiative-regional-cabled-array/",
       "instrument_code": "DAS25",
-      "location": "OOI Regional Cabled Array Fiber Optic Cable",
+      "location": "OOI Regional Cabled Array North and South Cables (full length)",
       "latitude": 45.0,
       "longitude": -128.0,
       "depth_m": null,
-      "description": "Ongoing DAS deployment on the RCA fiber optic cable (2025\u2013present) using MultiDAS and OptoDAS interrogators.",
+      "description": "Nokia Bell Labs multi-span DAS technique extending sensing beyond optical repeaters across entire RCA seafloor cables (November 5, 2025 \u2013 January 28, 2026). Covers ~480 km North cable to Axial Seamount and ~350 km South cable. Dataset: 3.9 TB Nokia multispan DAS binary + 1.2 TB OptoDAS comparison HDF5. GitHub: https://github.com/uwfiberlab/OOI_DAS_2025",
       "keywords": [
         "das",
         "distributed acoustic sensing",
         "fiber optic",
         "seismic",
         "strain",
-        "ongoing"
+        "multi-span",
+        "nokia",
+        "optodas"
       ],
-      "format": "HDF5 in year subdirectories",
+      "format": "HDF5 in year subdirectories (Nokia binary + OptoDAS HDF5)",
       "directory_pattern": "{MultiDAS|OptoDAS}/{YYYY}/",
-      "start_date": "2025-01-01"
+      "start_date": "2025-11-05",
+      "end_date": "2026-01-28"
     },
     {
       "id": "PI-COVIS",
@@ -2626,74 +2696,89 @@
       "type": "sonar",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/covis/data/COVIS/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/cabled-array-vent-imaging-sonar-covis/",
       "instrument_code": "COVIS",
       "location": "ASHES Hydrothermal Field, Axial Seamount",
       "latitude": 45.9337,
       "longitude": -130.0135,
-      "depth_m": 1542,
-      "description": "Reson 7125 multibeam sonar imaging hydrothermal plumes and diffuse flow at ASHES vent field. Measures 3D volume scattering strength and seafloor backscatter.",
+      "depth_m": 1545,
+      "description": "Modified Reson 7125 SeaBat multi-beam sonar mounted on a tri-axial rotator atop a 4.2 m tower at ASHES vent field (RS03ASHS), junction box MJ03B. Operates at 400 kHz (Imaging, Doppler, and Bathymetry modes) and 200 kHz (Diffuse flow mode). Runs hourly survey scans mapping 3D volume scattering strength of hydrothermal plumes and diffuse discharge. Positioned ~8 m SE of Mushroom edifice and ~13 m E of Inferno edifice. Installed July 29, 2018.",
       "keywords": [
         "sonar",
         "multibeam",
         "hydrothermal",
         "plume",
+        "diffuse flow",
         "vent",
         "axial seamount",
         "ashes",
         "covis",
-        "imaging"
+        "imaging",
+        "doppler",
+        "bathymetry"
       ],
       "format": "tar.gz archives (survey and imaging modes)",
       "directory_pattern": "COVIS-{TIMESTAMP}-{survey_type}.tar.gz",
-      "start_date": "2018-05-01"
+      "start_date": "2018-07-29"
     },
     {
       "id": "PI-SCPRAA301",
-      "name": "Oregon Slope Base Seafloor Continuous Pressure Recorder (SCPR)",
+      "name": "Axial Seamount Self-Calibrating Pressure Recorder (SCPR)",
       "type": "pressure",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/scpr/data/SCPRAA301_PARO1/",
+      "pi_data_root": "http://piweb.ooirsn.uw.edu/scpr/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/self-calibrating-pressure-recorder/",
       "instrument_code": "SCPRAA301",
-      "location": "Oregon Slope Base",
-      "latitude": 44.5101,
-      "longitude": -125.3899,
-      "depth_m": 2906,
-      "description": "PI-operated Paroscientific seafloor pressure recorder at Oregon Slope Base with dual Digiquartz transducers (PARO1, PARO2) for absolute pressure and geodetic monitoring.",
+      "location": "Axial Seamount Central Caldera",
+      "latitude": 45.9549,
+      "longitude": -130.0089,
+      "depth_m": 1535,
+      "description": "Geodetic seafloor pressure recorder (Scripps Institution of Oceanography) at Axial Seamount Central Caldera summit, node MJ03F. Houses two redundant quartz pressure gauges (Paroscientific Digiquartz) that periodically switch to an internal stable reference pressure to eliminate sensor drift (which can otherwise reach 10–20 cm/year equivalent). Housed in a 42 cm titanium sphere. Provides high-precision vertical ground deformation measurements for eruption forecasting at Axial Seamount. Installed July 6, 2018.",
       "keywords": [
         "pressure",
         "seafloor",
         "deformation",
         "geodesy",
         "paroscientific",
-        "oregon slope base"
+        "self-calibrating",
+        "scpr",
+        "eruption",
+        "inflation",
+        "axial seamount central caldera"
       ],
       "format": "Text log files with Paroscientific raw period data (1 Hz)",
       "directory_pattern": "{YYYY}/{MM}/SCPRAA301_PARO{N}_IP_PORT_{YYYYMMDD}T{HHMMSS}_UTC.dat",
-      "start_date": "2018-01-01"
+      "start_date": "2018-07-06"
     },
     {
       "id": "PI-A0ABPA301",
-      "name": "Axial Base Bottom Pressure Array (A0A)",
+      "name": "Axial Seamount Central Caldera A-0-A Calibrated Pressure Instrument (A0A)",
       "type": "pressure",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/a-0-a-calibrated-pressure-instrument/",
       "instrument_code": "A0ABPA301",
-      "location": "Axial Seamount Base",
-      "latitude": 45.8168,
-      "longitude": -129.754,
-      "depth_m": 2607,
-      "description": "PI-operated bottom pressure array at Axial Seamount base recording multiple Paroscientific pressure and temperature sensor period counts for geodetic monitoring.",
+      "location": "Axial Seamount Central Caldera",
+      "latitude": 45.9549,
+      "longitude": -130.0089,
+      "depth_m": 1530,
+      "description": "Novel calibrated pressure sensor (Dr. William Wilcock and Dana Manalang, UW APL) at Axial Seamount Central Caldera (RS03CCAL), node MJ03F. Contains two Paroscientific pressure transducers that periodically switch between ocean pressure and an internal reference barometer chamber to remove long-term drift. Measures volcanic deformation and inflation/deflation cycles at Axial Seamount. Installed July 5, 2019.",
       "keywords": [
         "pressure",
         "seafloor",
         "deformation",
         "geodesy",
-        "axial seamount",
-        "inflation"
+        "paroscientific",
+        "calibrated",
+        "a0a",
+        "eruption",
+        "inflation",
+        "axial seamount central caldera"
       ],
       "format": "CSV-format .dat files with UTC timestamps and pressure period counts",
       "directory_pattern": "{YYYY}/{MM}/A0ABPA301_data_IP_PORT_{YYYYMMDD}T{HHMMSS}_UTC.dat",
-      "start_date": "2019-01-01"
+      "start_date": "2019-07-05"
     },
     {
       "id": "PI-CTDPFA110",
@@ -2751,13 +2836,13 @@
       "name": "Hydrate Ridge Fluid and Gas Sampler (RASSP)",
       "type": "fluid_sampler",
       "source": "pi_html",
-      "pi_base_url": "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
+      "pi_base_url": null,
       "instrument_code": "RASSP",
       "location": "Southern Hydrate Ridge Summit",
       "latitude": 44.5691,
       "longitude": -125.1479,
       "depth_m": 775,
-      "description": "PI-operated fluid and gas sampler collecting discrete geochemical samples from methane seep fluids and hydrate dissociation at Hydrate Ridge.",
+      "description": "PI-operated fluid and gas sampler collecting discrete geochemical samples from methane seep fluids and hydrate dissociation at Southern Hydrate Ridge. Developed by MARUM, University of Bremen.",
       "keywords": [
         "geochemistry",
         "fluid",
@@ -2770,6 +2855,32 @@
       ],
       "format": "Text or CSV with discrete sample geochemistry",
       "directory_pattern": "{YYYY}/{MM}/",
+      "start_date": "2015-01-01"
+    },
+    {
+      "id": "PI-CAMPIA101",
+      "name": "Hydrate Ridge MARUM Camera (CAMPIA101)",
+      "type": "camera",
+      "source": "pi_html",
+      "pi_base_url": "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
+      "instrument_code": "CAMPIA101",
+      "location": "Southern Hydrate Ridge Summit",
+      "latitude": 44.5691,
+      "longitude": -125.1479,
+      "depth_m": 775,
+      "description": "PI-operated underwater camera at Southern Hydrate Ridge (MARUM instrument suite) imaging seafloor activity, methane bubble release, and biological communities at the methane seep. Developed by MARUM, University of Bremen.",
+      "keywords": [
+        "camera",
+        "imaging",
+        "seafloor",
+        "methane",
+        "bubble",
+        "seep",
+        "biology",
+        "hydrate ridge",
+        "marum"
+      ],
+      "format": "Image files in date-organized directories",
       "start_date": "2015-01-01"
     }
   ]
