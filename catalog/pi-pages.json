@@ -48,19 +48,6 @@
       "notes": "Binary sonar scan files at 20-minute intervals. Require binary parser for .smb format."
     },
     {
-      "id": "PI-A0ABPA301",
-      "instrument_code": "A0ABPA301",
-      "name": "Axial Base Bottom Pressure Array",
-      "base_url": "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
-      "index_type": "apache_directory",
-      "directory_pattern": "{YYYY}/{MM}/",
-      "file_extension": ".dat",
-      "file_format": "csv",
-      "parse_strategy": "csv",
-      "time_resolution": "per_file",
-      "notes": "CSV .dat files: UTC_timestamp, instrument_time, temperature, plus multiple Paroscientific pressure period columns. ~4 Hz. Filename: A0ABPA301_data_IP_PORT_TIMESTAMP_UTC.dat"
-    },
-    {
       "id": "PI-COVIS",
       "instrument_code": "COVIS",
       "name": "ASHES Vent Imaging Sonar (COVIS)",
