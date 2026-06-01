@@ -671,8 +671,8 @@ function getInstrumentUrl(chunk) {
   // PI instruments: exact lookup
   if (chunk.source === "pi_html") return PI_PAGES[id] || null;
 
-  // EarthScope instruments: FDSN OO network
-  if (chunk.source === "earthscope") return "https://www.fdsn.org/networks/detail/OO/";
+  // EarthScope instruments: station-specific IRIS MDA URL
+  if (chunk.source === "earthscope") return chunk.fdsn_url || "https://ds.iris.edu/mda/OO/";
 
   // OOI API: type-based mapping first
   const typeSlug = OOI_CLASS_BY_TYPE[chunk.type];
