@@ -1,7 +1,6 @@
 /**
  * aRCADA chat frontend
- * Hybrid BM25 + semantic retrieval, multi-turn conversation,
- * intent classification, and GitHub Actions data pull.
+ * BM25 retrieval, multi-turn conversation, intent classification.
  */
 
 let CONFIG = {};
@@ -10,14 +9,8 @@ let EMBEDDINGS = null;
 let EMBED_DIM  = 768;
 let miniSearch = null;
 let WORKER_URL = "";
-let PASSWORD   = "";
 let INSTRUMENT_CATALOG = [];
 
-// ── Conversation state ────────────────────────────────────────────────────────
-
-let CONV_STATE      = "idle";   // "idle" | "awaiting_clarification"
-let PENDING_QUERY   = null;
-let PENDING_CONTEXT = null;
 // History in Gemini format: [{role:"user"|"model", parts:[{text}]}]
 let HISTORY = [];
 
@@ -69,10 +62,6 @@ async function boot() {
   WORKER_URL = CONFIG.workerUrl;
   EMBED_DIM  = CONFIG.embedDim || 768;
 
-  // Probe worker; show password gate if 401
-  const accessible = await probeWorker();
-  if (!accessible) await promptPassword();
-
   setStatus("Loading catalog…");
   [CHUNKS, EMBEDDINGS] = await Promise.all([
     fetch("../public/chunks.json").then(r => r.json()),
@@ -99,7 +88,15 @@ async function boot() {
     storeFields: ["title", "type", "source", "location"],
     searchOptions: { boost: { title: 2, keywords: 1.5 }, fuzzy: 0.2 },
   });
-  miniSearch.addAll(CHUNKS.map((c, i) => ({ ...c, miniSearchId: i })));
+  const seen = new Set();
+  const uniqueChunks = CHUNKS.filter(c => {
+    if (seen.has(c.id)) return false;
+    seen.add(c.id);
+    return true;
+  });
+  miniSearch.addAll(
+    uniqueChunks.map((c, i) => ({ ...c, miniSearchId: i }))
+  );
 
   document.getElementById("inputForm").addEventListener("submit", onSubmit);
   document.querySelectorAll(".mode-btn").forEach(btn => {
@@ -114,9 +111,6 @@ async function boot() {
       document.getElementById("queryInput").placeholder = placeholders[CURRENT_MODE] || "";
     });
   });
-  document.getElementById("modalClose").addEventListener("click", () => {
-    document.getElementById("modalOverlay").hidden = true;
-  });
   document.querySelectorAll(".example-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       document.getElementById("queryInput").value = btn.dataset.query;
@@ -128,42 +122,13 @@ async function boot() {
   showWelcome();
 }
 
-// ── Password gate ─────────────────────────────────────────────────────────────
+// ── Worker health check ───────────────────────────────────────────────────────
 
 async function probeWorker() {
   try {
-    const headers = {};
-    if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
-    const r = await fetch(WORKER_URL + "/health", { headers });
-    return r.status !== 401;
-  } catch { return true; }
-}
-
-function promptPassword() {
-  return new Promise(resolve => {
-    const gate  = document.getElementById("passwordGate");
-    const form  = document.getElementById("passwordForm");
-    const errEl = document.getElementById("passwordError");
-    const input = document.getElementById("passwordInput");
-    gate.hidden = false;
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const pw = input.value.trim();
-      if (!pw) return;
-      PASSWORD = pw;
-      const ok = await probeWorker();
-      if (ok) {
-        gate.hidden  = true;
-        errEl.hidden = true;
-        resolve();
-      } else {
-        PASSWORD    = "";
-        input.value = "";
-        errEl.hidden = false;
-      }
-    });
-  });
+    const r = await fetch(WORKER_URL + "/health");
+    return r.ok;
+  } catch { return false; }
 }
 
 // ── Welcome message ───────────────────────────────────────────────────────────
@@ -233,10 +198,10 @@ function l2Normalize(vec) {
 // ── Worker calls ──────────────────────────────────────────────────────────────
 
 async function workerPost(path, body) {
-  const headers = { "Content-Type": "application/json" };
-  if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
   const r = await fetch(WORKER_URL + path, {
-    method: "POST", headers, body: JSON.stringify(body),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
   if (!r.ok) {
     if (r.status === 429) sessionStorage.setItem(RL_KEY, String(Date.now() + 15000));
@@ -245,20 +210,11 @@ async function workerPost(path, body) {
   return r.json();
 }
 
-async function workerGet(path) {
-  const headers = {};
-  if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
-  const r = await fetch(WORKER_URL + path, { headers });
-  if (!r.ok) throw new Error(`Worker ${path} returned ${r.status}`);
-  return r.json();
-}
-
 async function streamChat(query, context, history = []) {
   await throttle();
-  const headers = { "Content-Type": "application/json" };
-  if (PASSWORD) headers["Authorization"] = `Bearer ${PASSWORD}`;
   return fetch(WORKER_URL + "/chat", {
-    method: "POST", headers,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, context, history }),
   });
 }
@@ -612,29 +568,6 @@ function showRelatedPapers(context) {
     </div>`;
 }
 
-// ── Download modal ────────────────────────────────────────────────────────────
-
-function showDownloadModal(metadata) {
-  const body = document.getElementById("modalBody");
-  const dl   = document.getElementById("downloadBtn");
-
-  const instruments = (metadata.instruments || []).map(i =>
-    `<li><strong>${i.instrument_name}</strong> — ${i.n_records} records, ${i.coverage_start?.slice(0, 10)} to ${i.coverage_end?.slice(0, 10)}${i.gaps?.length ? ` (${i.gaps.length} gap${i.gaps.length > 1 ? "s" : ""})` : ""}</li>`
-  ).join("");
-
-  body.innerHTML = `
-    <p>Your data package is ready. ${metadata.instruments?.length || 0} instrument${metadata.instruments?.length !== 1 ? "s" : ""}, ${metadata.total_records?.toLocaleString() || "?"} total records.</p>
-    <ul style="margin: 0.75rem 0 0.75rem 1.2rem; line-height: 1.8;">${instruments}</ul>
-    <p>Download the <code>.zarr</code> archive and accompanying <code>metadata.json</code> from the GitHub Actions artifact (requires GitHub account).</p>
-    <p style="margin-top:0.5rem;">Format: <code>Zarr v2</code> — open with <code>xarray.open_zarr()</code> or <code>zarr.open()</code>.</p>
-  `;
-
-  if (metadata.downloadUrl) { dl.href = metadata.downloadUrl; dl.hidden = false; }
-  else dl.hidden = true;
-
-  document.getElementById("modalOverlay").hidden = false;
-}
-
 // ── Script generation ─────────────────────────────────────────────────────────
 
 function generateScript(instruments) {
@@ -720,6 +653,13 @@ function highlight(code) {
              `<span class="tok-keyword">$1</span>`)
     .replace(/("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*')/g, `<span class="tok-string">$1</span>`)
     .replace(/\b(\d+)\b/g, `<span class="tok-number">$1</span>`);
+}
+
+function clearScript() {
+  const hint    = document.getElementById("scriptHint");
+  const content = document.getElementById("scriptContent");
+  if (hint)    hint.style.display = "";
+  if (content) content.hidden = true;
 }
 
 function renderScript(chunks) {
@@ -1038,11 +978,7 @@ async function onSubmit(e) {
   addMessage("user", query);
 
   try {
-    if (CONV_STATE === "awaiting_clarification") {
-      await handleClarificationReply(query);
-    } else {
-      await handleNewQuery(query);
-    }
+    await handleNewQuery(query);
   } catch (err) {
     setStatus("");
     addMessage("error", `Error: ${err.message}`);
@@ -1056,28 +992,26 @@ const CAPABILITY_RESPONSE = `**aRCADA** is your data assistant for the OOI Regio
 
 **Answer questions** about instruments, sites, and research — ask me anything about Axial Seamount, Hydrate Ridge, the ASHES vent field, or the Endurance Array.
 
-**Summarize published research** — ask "What papers have been published on Axial seismicity?" or "What research exists on methane seeps?" and I'll draw from a curated literature library.
+**Summarize published research** — switch to Literature Review mode and ask "What papers have been published on Axial seismicity?" or "What research exists on methane seeps?" I'll draw from a curated library of open-access papers.
 
-**Pull time-series data** — describe what you need in plain language (e.g. "hydrophone and pCO2 data from Hydrate Ridge, January–March 2021") and I'll identify the right instruments, build a data plan, and trigger a fetch job. Data is returned as Zarr archives.
+**Generate data pull scripts** — switch to Access Data mode and describe what you need. I'll identify the right instruments, show them in the left panel, and produce a ready-to-run Python script in the right panel you can download and run locally.
 
 **Instruments I can access:**
-- Ocean bottom seismometers (OBS) at Axial Seamount and Hydrate Ridge
-- Seafloor pressure sensors (BOTPT) for deformation and slow-slip
-- CTD profilers (temperature, salinity, pressure)
-- Hydrophones (acoustic signals, whale calls, bubble plumes)
-- pCO2 sensors near methane seep fields
-- PI-operated sonar and mass spectrometers via the UW piweb portal
+- Ocean bottom seismometers (OBS) at Axial Seamount and Hydrate Ridge via EarthScope FDSN
+- Seafloor pressure sensors (BOTPT) for deformation and slow-slip via OOI M2M API
+- CTD profilers (temperature, salinity, pressure) via OOI M2M API
+- Hydrophones (acoustic signals, whale calls, bubble plumes) via OOI M2M API
+- pCO2 sensors near methane seep fields via OOI M2M API
+- PI-operated sonar, cameras, and mass spectrometers via the UW piweb portal
 
 What would you like to explore?`;
 
 async function handleNewQuery(query) {
   let intent = classifyIntent(query);
-
-  // Mode overrides intent
   if (CURRENT_MODE === "literature") intent = "LITERATURE";
   else if (CURRENT_MODE === "data")  intent = "DATA_REQUEST";
 
-  // Capability questions: skip the API call entirely, render static response
+  // Capability questions: static response, no retrieval needed
   if (intent === "CAPABILITY") {
     const contentEl = addMessage("assistant", "");
     contentEl.innerHTML = renderMarkdown(CAPABILITY_RESPONSE);
@@ -1087,156 +1021,39 @@ async function handleNewQuery(query) {
     return;
   }
 
-  // All other intents: run retrieval
+  // BM25 retrieval across all chunks
   setStatus("Searching catalog…");
-  const [bm25, semantic] = await Promise.all([
-    bm25Search(query, 12),
-    semanticSearch(query, 12),
-  ]);
-  const context = (intent === "LITERATURE")
-    ? paperBoostedContext(bm25, semantic)
-    : hybridFuse(bm25, semantic);
+  const bm25 = bm25Search(query, intent === "LITERATURE" ? 20 : 12);
+
+  // For literature: stable-float papers to the top (Array.sort is stable in V8)
+  const ranked = intent === "LITERATURE"
+    ? [...bm25].sort((a, b) => {
+        const pa = CHUNKS[a.idx]?.type === "paper" ? 1 : 0;
+        const pb = CHUNKS[b.idx]?.type === "paper" ? 1 : 0;
+        return pb - pa;
+      })
+    : bm25;
+  const context = ranked.slice(0, CONFIG.topK || 6).map(({ idx }) => CHUNKS[idx]);
+
   renderInstruments(context);
-  renderScript(context);
 
-  // DATA_REQUEST: get AI acknowledgment (cheap /ack call) then build plan
+  // Script panel only for data requests
   if (intent === "DATA_REQUEST") {
-    const seen = new Set();
-    const instrMatches = context
-      .filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script")
-      .filter(c => { const base = c.id.replace(/::.*$/, ""); return !seen.has(base) && seen.add(base); })
-      .slice(0, 6);
-
-    if (!instrMatches.length) {
-      addMessage("assistant", "No matching instruments found for this request. Try rephrasing or check the example queries.");
-      setStatus("");
-      return;
-    }
-
-    // Fire /ack immediately; render placeholder while it loads
-    const affirmEl = addMessage("assistant", "");
-    affirmEl.innerHTML = '<span class="thinking-indicator">Thinking<span class="thinking-dots"></span></span>';
-
-    setStatus("Building data plan…");
-
-    // Get AI acknowledgment — fast flash-lite call
-    await throttle();
-    const ack = await workerPost("/ack", {
-      query,
-      instruments: instrMatches.map(c => ({ name: c.name || c.title, location: c.location, type: c.type })),
-    }).then(r => r.ack || "").catch(() => "");
-    affirmEl.innerHTML = renderMarkdown(ack || instrMatches.map(c => `- ${c.name || c.title}`).join("\n"));
-
-    const affirmText = ack || `Found instruments: ${instrMatches.map(c => c.name || c.title).join(", ")}.`;
-    HISTORY.push({ role: "user",  parts: [{ text: query      }] });
-    HISTORY.push({ role: "model", parts: [{ text: affirmText }] });
-    if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
-
-    await proceedDataPull(query, context);
-    return;
+    renderScript(context);
+  } else {
+    clearScript();
   }
 
-  // All other intents: quick ack, then stream full response
+  // Gemini response
   setStatus("Generating response…");
-
-  const ackEl = addMessage("assistant", "");
-  ackEl.innerHTML = '<span class="thinking-indicator">Thinking<span class="thinking-dots"></span></span>';
-
-  await throttle();
-  const preAckMatches = intent === "LITERATURE"
-    ? context.filter(c => c.type === "paper").slice(0, 4).map(c => ({ name: c.title }))
-    : context.filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script").slice(0, 4)
-        .map(c => ({ name: c.title || c.name, location: c.location }));
-  const preAck = await workerPost("/ack", {
-    query,
-    instruments: preAckMatches,
-    intent: intent === "LITERATURE" ? "literature" : "question",
-  }).then(r => r.ack || "").catch(() => "");
-  if (preAck) ackEl.innerHTML = renderMarkdown(preAck);
-  else ackEl.remove();
-
   const contentEl = addMessage("assistant", "");
   const historySnapshot = [...HISTORY];
   const fullText = await streamChatToElement(query, trimContext(context), contentEl, historySnapshot);
   setStatus("");
 
-  // Update history (cap at 8 turns = 16 entries)
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
   if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
-
-  // Non-data intents → answered, done
-  if (intent === "QUESTION" || intent === "LITERATURE") return;
-
-  // AMBIGUOUS: AI asked a clarifying question → wait for user response
-  if (responseHasQuestion(fullText)) {
-    CONV_STATE      = "awaiting_clarification";
-    PENDING_QUERY   = query;
-    PENDING_CONTEXT = context;
-    return;
-  }
-
-  // AMBIGUOUS with no clarifying question → pull data
-  await proceedDataPull(query, context);
-}
-
-async function handleClarificationReply(reply) {
-  setStatus("Generating response…");
-  const contentEl = addMessage("assistant", "");
-  const historySnapshot = [...HISTORY];
-  const fullText = await streamChatToElement(reply, trimContext(PENDING_CONTEXT || []), contentEl, historySnapshot);
-  setStatus("");
-
-  HISTORY.push({ role: "user",  parts: [{ text: reply    }] });
-  HISTORY.push({ role: "model", parts: [{ text: fullText }] });
-  if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
-
-  // AI still asking questions → stay in clarification mode
-  if (responseHasQuestion(fullText)) return;
-
-  // Clarification complete — merge and pull
-  CONV_STATE = "idle";
-  const combinedQuery = `${PENDING_QUERY}. User clarified: ${reply}`;
-  const context       = PENDING_CONTEXT;
-  PENDING_QUERY   = null;
-  PENDING_CONTEXT = null;
-  await proceedDataPull(combinedQuery, context);
-}
-
-async function proceedDataPull(query, context) {
-  setStatus("Building data plan…");
-
-  const seenPlan = new Set();
-  const planContext = context.filter(c => {
-    const base = c.id.replace(/::.*$/, "");
-    if (seenPlan.has(base)) return false;
-    seenPlan.add(base);
-    return true;
-  });
-
-  await throttle();
-  const { plan, debug } = await workerPost("/plan", { query, context: trimContext(planContext) });
-
-  if (!plan?.instruments?.length) {
-    setStatus("");
-    addMessage("assistant", "I couldn't identify specific instruments for that request. Try rephrasing, or check the example queries.");
-    return;
-  }
-
-  setStatus("");
-  const planEl = addMessage("assistant", "");
-  planEl.innerHTML = renderDataPlan(plan);
-
-  // Attach download handler
-  const btn = planEl.querySelector(".btn-download-script");
-  if (btn) {
-    btn.addEventListener("click", () => {
-      const script = generateDataScript(plan);
-      downloadFile(script, "arcada_data_pull.py", "text/x-python");
-    });
-  }
-
-  showRelatedPapers(context);
 }
 
 

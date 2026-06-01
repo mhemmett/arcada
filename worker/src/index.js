@@ -56,8 +56,8 @@ Describe the instrument types, sites, and research topics above. Mention that yo
 **Literature / paper questions** ("what papers have been published on X?", "what research exists on Y?", "summarize the literature on Z?"):
 Use the [paper] entries in the context below to answer. For each relevant paper, cite it as "Author et al. (Year) — Journal" and give a one-sentence summary of its finding. Group by sub-topic if helpful. If no papers are in context, say so honestly and suggest the user try a more specific query.
 
-**Data requests** ("get me pressure data from...", "fetch seismic records for..."):
-Identify which instruments and sites are relevant, clarify the time range, and confirm before pulling. Ask one focused clarifying question if the request is ambiguous.
+**Data requests** ("get me pressure data from...", "fetch seismic records for...", "show me data from..."):
+Summarize the matched instruments: what each one measures, its location and depth, the time range it has been active, and where its data is stored (OOI M2M API, EarthScope FDSN, or a PI portal URL). Do not attempt to fetch or return any data yourself. Tell the user that the matched instruments are shown in the panel on the left and that a ready-to-run Python download script is available in the panel on the right.
 
 **Follow-up / conversational turns**:
 Use prior conversation context to give coherent, non-repetitive replies.
@@ -460,15 +460,6 @@ export default {
 
     if (req.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors(env) });
-    }
-
-    // Optional password gate
-    if (env.CHAT_PASSWORD) {
-      const auth = req.headers.get("Authorization") ?? "";
-      const provided = auth.replace(/^Bearer\s+/i, "");
-      if (!timingSafeEqual(provided, env.CHAT_PASSWORD)) {
-        return new Response("Unauthorized", { status: 401, headers: cors(env) });
-      }
     }
 
     if (url.pathname === "/health"   && req.method === "GET")  return new Response("ok", { status: 200, headers: cors(env) });
