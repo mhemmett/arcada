@@ -1003,7 +1003,23 @@ function buildCitation(chunk) {
   if (chunk.journal)      parts.push(abbreviateJournal(chunk.journal));
   if (chunk.year)         parts.push(chunk.year);
   if (parts.length)       return parts.join(" · ");
-  // PDF chunks without matched Zotero metadata: pull year and DOI from text
+
+  // PDF-only chunks: parse "Authors - Year - Title" from the chunk ID
+  const idMatch = chunk.id.match(/paper::pdf::(.+?) - (\d{4}) - /);
+  if (idMatch) {
+    const rawAuthors = idMatch[1]; // e.g. "Doran and Crawford" or "Smith et al."
+    const year = idMatch[2];
+    // Normalise: first token before " and " or "," or " et al"
+    const firstLast = rawAuthors.split(/ and | et al\.?/i)[0].split(",")[0].trim();
+    const rest = rawAuthors.includes(" and ") ? rawAuthors.split(" and ").slice(1).join(" and ").trim() : null;
+    const authorStr = rest ? `${firstLast} & ${rest.split(",")[0].trim()}` : firstLast;
+    const doiMatch = (chunk.text || "").match(/https?:\/\/doi\.org\/(10\.[^\s,)\]]+)/);
+    const fb = [authorStr, year];
+    if (doiMatch) fb.push(`doi:${doiMatch[1].slice(0, 30)}`);
+    return fb.join(" · ");
+  }
+
+  // Final fallback: extract year/DOI from text
   const text = chunk.text || "";
   const yearMatch = text.match(/\b(20[0-2]\d|199\d)\b/);
   const doiMatch  = text.match(/https?:\/\/doi\.org\/(10\.[^\s,)\]]+)/);
