@@ -54,6 +54,27 @@ function trimContext(chunks, maxChars = MAX_CONTEXT_CHARS) {
   return out;
 }
 
+// Prune history to stay within a character budget so it doesn't crowd out context.
+// Always keeps the most recent turns; drops oldest pairs first.
+const MAX_HISTORY_CHARS = 6000;
+function pruneHistory(history) {
+  let total = history.reduce((sum, m) => sum + (m.parts?.[0]?.text?.length || 0), 0);
+  const pruned = [...history];
+  // Remove oldest user+model pairs until under budget (keep at least last 2 entries)
+  while (total > MAX_HISTORY_CHARS && pruned.length > 2) {
+    const removed = pruned.splice(0, 2);
+    total -= removed.reduce((s, m) => s + (m.parts?.[0]?.text?.length || 0), 0);
+  }
+  return pruned;
+}
+
+// Drop BM25 results that score below 20% of the top score — they're noise.
+function filterByScore(results) {
+  if (!results.length) return results;
+  const threshold = results[0].score * 0.2;
+  return results.filter(r => r.score >= threshold);
+}
+
 // ── Boot ──────────────────────────────────────────────────────────────────────
 
 async function boot() {
@@ -161,7 +182,8 @@ function showWelcome() {
 // ── Retrieval ─────────────────────────────────────────────────────────────────
 
 function bm25Search(query, k = 10) {
-  return miniSearch.search(query).slice(0, k).map(r => ({ idx: r.id, score: r.score }));
+  const raw = miniSearch.search(query).slice(0, k).map(r => ({ idx: r.id, score: r.score }));
+  return filterByScore(raw);
 }
 
 function paperBm25Search(query, k = 4) {
@@ -1168,7 +1190,7 @@ async function handleNewQuery(query) {
     contentEl.innerHTML = renderMarkdown(CAPABILITY_RESPONSE);
     HISTORY.push({ role: "user",  parts: [{ text: query }] });
     HISTORY.push({ role: "model", parts: [{ text: CAPABILITY_RESPONSE }] });
-    if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
+    HISTORY = pruneHistory(HISTORY);
     return;
   }
 
@@ -1201,13 +1223,13 @@ async function handleNewQuery(query) {
   // Gemini response
   setStatus("Generating response…");
   const contentEl = addMessage("assistant", "");
-  const historySnapshot = [...HISTORY];
+  const historySnapshot = pruneHistory([...HISTORY]);
   const fullText = await streamChatToElement(query, trimContext(context), contentEl, historySnapshot);
   setStatus("");
 
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
-  if (HISTORY.length > 16) HISTORY = HISTORY.slice(-16);
+  HISTORY = pruneHistory(HISTORY);
 }
 
 
