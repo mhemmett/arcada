@@ -31,7 +31,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/CTD/data"
     },
     {
       "id": "RS01SBPD-DP01A-02-VEL3DA103",
@@ -85,7 +86,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flcd_r_dcl_instrument"
+      "stream": "flcd_r_dcl_instrument",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/FLUOR/data"
     },
     {
       "id": "RS01SBPD-DP01A-04-FLNTUA102",
@@ -113,7 +115,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flntu_a_dcl_instrument"
+      "stream": "flntu_a_dcl_instrument",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/FLUOR/data"
     },
     {
       "id": "RS01SBPD-DP01A-06-DOSTAD104",
@@ -270,7 +273,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/CTD/data"
     },
     {
       "id": "RS01SBPS-PC01A-4A-DOSTAD103",
@@ -351,7 +355,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flord_d_data_record"
+      "stream": "flord_d_data_record",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/FLUOR/data"
     },
     {
       "id": "RS01SBPS-SF01A-2A-CTDPFA102",
@@ -381,7 +386,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/CTD/data"
     },
     {
       "id": "RS01SBPS-SF01A-2A-DOFSTA102",
@@ -460,7 +466,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flort_d_data_record"
+      "stream": "flort_d_data_record",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/FLUOR/data"
     },
     {
       "id": "RS01SBPS-SF01A-4A-NUTNRA101",
@@ -657,7 +664,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/CTD/data"
     },
     {
       "id": "RS01SLBS-LJ01A-12-DOSTAD101",
@@ -963,7 +971,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03AXBS-LJ03A-05-HPIESA301",
@@ -1081,7 +1090,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03AXBS-LJ03A-12-DOSTAD301",
@@ -1224,7 +1234,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03AXPD-DP03A-02-VEL3DA303",
@@ -1278,7 +1289,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flcd_r_dcl_instrument"
+      "stream": "flcd_r_dcl_instrument",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/FLUOR/data"
     },
     {
       "id": "RS03AXPD-DP03A-03-FLNTUA302",
@@ -1306,7 +1318,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flntu_a_dcl_instrument"
+      "stream": "flntu_a_dcl_instrument",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/FLUOR/data"
     },
     {
       "id": "RS03AXPD-DP03A-06-DOSTAD304",
@@ -1439,7 +1452,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03AXPS-PC03A-4A-DOSTAD303",
@@ -1520,7 +1534,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flord_d_data_record"
+      "stream": "flord_d_data_record",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/FLUOR/data"
     },
     {
       "id": "RS03AXPS-SF03A-2A-CTDPFA302",
@@ -1550,7 +1565,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03AXPS-SF03A-2A-DOFSTA302",
@@ -1629,7 +1645,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "flort_d_data_record"
+      "stream": "flort_d_data_record",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/FLUOR/data"
     },
     {
       "id": "RS03AXPS-SF03A-4A-NUTNRA301",
@@ -1801,7 +1818,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03ECAL-MJ03E-06-BOTPTA302",
@@ -1894,7 +1912,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03INT1-MJ03C-09-THSPHA301",
@@ -2043,7 +2062,8 @@
       },
       "sample_rate_hz": 1,
       "start_date": "2015-04-01",
-      "stream": "ctdpf_optode_sample"
+      "stream": "ctdpf_optode_sample",
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/CTD/data"
     },
     {
       "id": "RS03INT2-MJ03D-12-VEL3DB304",
@@ -2584,34 +2604,6 @@
       "start_date": "2015-06-01"
     },
     {
-      "id": "PI-MASSP-ASHES",
-      "name": "ASHES Seafloor Mass Spectrometer (MASSP)",
-      "type": "mass_spectrometer",
-      "source": "pi_html",
-      "pi_base_url": null,
-      "instrument_code": "MASSP",
-      "location": "ASHES Hydrothermal Field, Axial Seamount",
-      "latitude": 45.9337,
-      "longitude": -130.0135,
-      "depth_m": 1542,
-      "description": "Seafloor membrane inlet mass spectrometer measuring dissolved gases (H2, H2S, CO2, CH4) in hydrothermal vent fluids at ASHES vent field, Axial Seamount. Developed by MARUM, University of Bremen.",
-      "keywords": [
-        "mass spectrometer",
-        "gas",
-        "h2",
-        "h2s",
-        "co2",
-        "ch4",
-        "methane",
-        "hydrothermal",
-        "vent",
-        "axial seamount",
-        "ashes"
-      ],
-      "format": "CSV or text",
-      "start_date": "2016-01-01"
-    },
-    {
       "id": "PI-DAS-OPTASENSE",
       "name": "RCA Distributed Acoustic Sensing (Optasense)",
       "type": "das",
@@ -2722,36 +2714,6 @@
       "start_date": "2018-07-29"
     },
     {
-      "id": "PI-SCPRAA301",
-      "name": "Axial Seamount Self-Calibrating Pressure Recorder (SCPR)",
-      "type": "pressure",
-      "source": "pi_html",
-      "pi_base_url": "http://piweb.ooirsn.uw.edu/scpr/data/SCPRAA301_PARO1/",
-      "pi_data_root": "http://piweb.ooirsn.uw.edu/scpr/",
-      "ooi_page": "https://oceanobservatories.org/pi-instrument/self-calibrating-pressure-recorder/",
-      "instrument_code": "SCPRAA301",
-      "location": "Axial Seamount Central Caldera",
-      "latitude": 45.9549,
-      "longitude": -130.0089,
-      "depth_m": 1535,
-      "description": "Geodetic seafloor pressure recorder (Scripps Institution of Oceanography) at Axial Seamount Central Caldera summit, node MJ03F. Houses two redundant quartz pressure gauges (Paroscientific Digiquartz) that periodically switch to an internal stable reference pressure to eliminate sensor drift (which can otherwise reach 10–20 cm/year equivalent). Housed in a 42 cm titanium sphere. Provides high-precision vertical ground deformation measurements for eruption forecasting at Axial Seamount. Installed July 6, 2018.",
-      "keywords": [
-        "pressure",
-        "seafloor",
-        "deformation",
-        "geodesy",
-        "paroscientific",
-        "self-calibrating",
-        "scpr",
-        "eruption",
-        "inflation",
-        "axial seamount central caldera"
-      ],
-      "format": "Text log files with Paroscientific raw period data (1 Hz)",
-      "directory_pattern": "{YYYY}/{MM}/SCPRAA301_PARO{N}_IP_PORT_{YYYYMMDD}T{HHMMSS}_UTC.dat",
-      "start_date": "2018-07-06"
-    },
-    {
       "id": "PI-A0ABPA301",
       "name": "Axial Seamount Central Caldera A-0-A Calibrated Pressure Instrument (A0A)",
       "type": "pressure",
@@ -2811,6 +2773,7 @@
       "type": "sonar",
       "source": "pi_html",
       "pi_base_url": "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/marum-quantification-sonar-southern-hydrate-ridge/",
       "instrument_code": "QNTSRA101",
       "location": "Southern Hydrate Ridge Summit",
       "latitude": 44.5691,
@@ -2882,6 +2845,125 @@
       ],
       "format": "Image files in date-organized directories",
       "start_date": "2015-01-01"
+    },
+    {
+      "id": "RS03INT1-MJ03C-06-MASSPA301",
+      "name": "International District Hydrothermal Field Mass Spectrometer",
+      "type": "mass_spectrometer",
+      "source": "ooi_api",
+      "site": "RS03INT1",
+      "node": "MJ03C",
+      "instrument": "06-MASSPA301",
+      "location": "Axial Seamount International District",
+      "latitude": 45.9257,
+      "longitude": -129.978,
+      "depth_m": 1520,
+      "description": "Cabled real-time mass spectrometer (Peter Girguis, Harvard University) at El Gordo and Tiny Village diffuse vents, International District hydrothermal field, Axial Seamount. Measures dissolved gases (CO2, CH4, H2S, C2H6, H2, Ar, O2) in hydrothermal vent fluids. First real-time long-term dissolved gas measurements at a hydrothermal vent.",
+      "keywords": [
+        "mass spectrometer",
+        "gas",
+        "dissolved gas",
+        "ch4",
+        "co2",
+        "h2s",
+        "methane",
+        "hydrothermal",
+        "axial seamount",
+        "international district",
+        "vent",
+        "dissgas",
+        "girguis"
+      ],
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/MASSP",
+      "sample_rate_hz": 0.017,
+      "start_date": "2014-09-01",
+      "stream": "dissgas_instrument_recovered"
+    },
+    {
+      "id": "RS03ASHS-MJ03B-00-OSMOIA301",
+      "name": "ASHES Hydrothermal Field Osmotic Fluid Sampler",
+      "type": "osmotic_sampler",
+      "source": "ooi_api",
+      "site": "RS03ASHS",
+      "node": "MJ03B",
+      "instrument": "00-OSMOIA301",
+      "location": "ASHES Hydrothermal Field, Axial Seamount",
+      "latitude": 45.9336,
+      "longitude": -130.0135,
+      "depth_m": 1542,
+      "description": "OsmoSampler osmotic fluid sampler (TLR Inc.) deployed near diffuse hydrothermal vents at ASHES vent field, Axial Seamount. Passively pumps vent fluid through tubing using osmotic pressure; samples are recovered annually for geochemical analysis of dissolved species, gases, and microbial communities.",
+      "keywords": [
+        "osmotic sampler",
+        "fluid",
+        "geochemistry",
+        "hydrothermal",
+        "vent",
+        "diffuse flow",
+        "axial seamount",
+        "ashes",
+        "osmosampler"
+      ],
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSAXIAL/instrument_type/OSMOI",
+      "start_date": "2015-04-01"
+    },
+    {
+      "id": "RS01SUM2-MJ01B-00-OSMOIA101",
+      "name": "Southern Hydrate Ridge Summit Osmotic Fluid Sampler",
+      "type": "osmotic_sampler",
+      "source": "ooi_api",
+      "site": "RS01SUM2",
+      "node": "MJ01B",
+      "instrument": "00-OSMOIA101",
+      "location": "Southern Hydrate Ridge Summit",
+      "latitude": 44.5691,
+      "longitude": -125.1479,
+      "depth_m": 775,
+      "description": "OsmoSampler osmotic fluid sampler (TLR Inc.) at Southern Hydrate Ridge summit methane seep site, deployed near Einstein's Grotto and active methane venting areas. Passively collects seep pore fluid chemistry via osmotic pressure; recovered annually. Measures methane, dissolved gases, and fluid chemistry at the seafloor-water interface.",
+      "keywords": [
+        "osmotic sampler",
+        "fluid",
+        "geochemistry",
+        "methane",
+        "seep",
+        "hydrate ridge",
+        "southern hydrate ridge",
+        "osmosampler",
+        "pore fluid"
+      ],
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/OSMOI/data",
+      "start_date": "2015-04-01"
+    },
+    {
+      "id": "RS01SUM2-MJ01B-06-MASSPA101",
+      "name": "Southern Hydrate Ridge Summit Mass Spectrometer",
+      "type": "mass_spectrometer",
+      "source": "ooi_api",
+      "site": "RS01SUM2",
+      "node": "MJ01B",
+      "instrument": "06-MASSPA101",
+      "location": "Southern Hydrate Ridge Summit",
+      "latitude": 44.5691,
+      "longitude": -125.1479,
+      "depth_m": 775,
+      "description": "Cabled real-time mass spectrometer (Peter Girguis, Harvard University) at Southern Hydrate Ridge methane seep site. Measures dissolved gases including CH4, CO2, H2S at active methane seep since 2014. First real-time long-term dissolved gas measurements at a cold seep environment.",
+      "keywords": [
+        "mass spectrometer",
+        "gas",
+        "dissolved gas",
+        "ch4",
+        "methane",
+        "co2",
+        "h2s",
+        "seep",
+        "hydrate ridge",
+        "southern hydrate ridge",
+        "dissgas",
+        "girguis"
+      ],
+      "ooi_page": "https://dataexplorer.oceanobservatories.org/#ooi/array/RSMARGIN/instrument_type/MASSP",
+      "sample_rate_hz": 0.017,
+      "start_date": "2014-09-01",
+      "stream": "dissgas_instrument_recovered"
     }
   ]
 }

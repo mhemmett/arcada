@@ -369,10 +369,8 @@ const STREAM_BY_TYPE = {
 const PI_BASE_URLS = {
   "PI-OVRSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/",
   "PI-QNTSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
-  "PI-MASSP-ASHES":  "http://piweb.ooirsn.uw.edu/marum/data/MASSP/",
   "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
-  "PI-SCPRAA301":    "http://piweb.ooirsn.uw.edu/scpr/data/",
   "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
   "PI-COVIS":        "http://piweb.ooirsn.uw.edu/covis/data/COVIS/",
   "PI-DAS-OPTASENSE":"http://piweb.ooirsn.uw.edu/das/data/Optasense/",
@@ -889,11 +887,9 @@ function renderScriptInChat(chunks, query) {
 // PI instrument data pages — exact URLs from catalog/pi-pages.json
 const PI_PAGES = {
   "PI-OVRSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/",
-  "PI-QNTSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
-  "PI-MASSP-ASHES":  "http://piweb.ooirsn.uw.edu/marum/data/MASSP/",
+  "PI-QNTSRA101":    "https://oceanobservatories.org/pi-instrument/marum-quantification-sonar-southern-hydrate-ridge/",
   "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
-  "PI-SCPRAA301":    "http://piweb.ooirsn.uw.edu/scpr/data/",
   "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
   "PI-COVIS":        "http://piweb.ooirsn.uw.edu/covis/data/COVIS/",
   "PI-DAS-OPTASENSE":"http://piweb.ooirsn.uw.edu/das/data/Optasense/",
@@ -917,13 +913,14 @@ const OOI_CLASS_BY_TYPE = {
 function getInstrumentUrl(chunk) {
   const id = chunk.id.replace(/::.*$/, "");
 
-  // PI instruments: exact lookup
-  if (chunk.source === "pi_html") return PI_PAGES[id] || null;
+  // PI instruments: exact lookup, fall back to ooi_page if no piweb URL
+  if (chunk.source === "pi_html") return PI_PAGES[id] || chunk.ooi_page || null;
 
   // EarthScope instruments: station-specific IRIS MDA URL
   if (chunk.source === "earthscope") return chunk.fdsn_url || "https://ds.iris.edu/mda/OO/";
 
-  // OOI API: type-based mapping first
+  // OOI API: prefer explicit ooi_page from catalog, then type-based mapping
+  if (chunk.ooi_page) return chunk.ooi_page;
   const typeSlug = OOI_CLASS_BY_TYPE[chunk.type];
   if (typeSlug) return `https://oceanobservatories.org/instrument-class/${typeSlug}/`;
 
