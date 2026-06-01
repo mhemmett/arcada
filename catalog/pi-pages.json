@@ -79,6 +79,7 @@
       "instrument_code": "COVIS",
       "name": "ASHES Vent Imaging Sonar (COVIS)",
       "base_url": "http://piweb.ooirsn.uw.edu/covis/data/COVIS/",
+      "ooi_page": "https://oceanobservatories.org/pi-instrument/cabled-array-vent-imaging-sonar-covis/",
       "index_type": "apache_directory",
       "directory_pattern": "",
       "file_extension": ".tar.gz",
