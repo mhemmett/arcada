@@ -371,6 +371,7 @@ const PI_BASE_URLS = {
   "PI-QNTSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
   "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
+  "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
   "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
   "PI-COVIS":        "https://oceanobservatories.org/pi-instrument/cabled-array-vent-imaging-sonar-covis/",
   "PI-DAS-OPTASENSE":"http://piweb.ooirsn.uw.edu/das/data/Optasense/",
@@ -894,15 +895,16 @@ function renderScriptInChat(chunks, query, prebuiltCode = null) {
 
 // PI instrument data pages — exact URLs from catalog/pi-pages.json
 const PI_PAGES = {
-  "PI-OVRSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/",
+  "PI-OVRSRA101":    "https://oceanobservatories.org/pi-instrument/marum-southern-hydrate-ridge-overview-sonar-ovrsra101/",
   "PI-QNTSRA101":    "https://oceanobservatories.org/pi-instrument/marum-quantification-sonar-southern-hydrate-ridge/",
   "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
-  "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
+  "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
+  "PI-A0ABPA301":    "https://oceanobservatories.org/pi-instrument/a-0-a-calibrated-pressure-instrument/",
   "PI-COVIS":        "https://oceanobservatories.org/pi-instrument/cabled-array-vent-imaging-sonar-covis/",
   "PI-DAS-OPTASENSE":"http://piweb.ooirsn.uw.edu/das/data/Optasense/",
-  "PI-DAS24":        "http://piweb.ooirsn.uw.edu/das24/data/",
-  "PI-DAS25":        "http://piweb.ooirsn.uw.edu/das25/data/",
+  "PI-DAS24":        "https://oceanobservatories.org/pi-instrument/rapid-multiplexed-distributed-acoustic-sensing-das-at-the-ocean-observatory-initiative-ooi-regional-cabled-array-rca/",
+  "PI-DAS25":        "https://oceanobservatories.org/pi-instrument/multi-span-distributed-fiber-sensing-on-the-ocean-observatories-initiative-regional-cabled-array/",
 };
 
 // OOI instrument class page by instrument type.
