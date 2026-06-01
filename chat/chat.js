@@ -635,6 +635,120 @@ function showDownloadModal(metadata) {
   document.getElementById("modalOverlay").hidden = false;
 }
 
+// ── Script generation ─────────────────────────────────────────────────────────
+
+function generateScript(instruments) {
+  const lines = [];
+  const instr = instruments.slice(0, 2);
+
+  lines.push(`# aRCADA — auto-generated data pull script`);
+  lines.push(`# Instruments: ${instr.map(c => c.title).join(", ")}`);
+  lines.push(``);
+
+  const needsObspy = instr.some(c => c.source === "earthscope");
+  const needsOoi   = instr.some(c => c.source === "ooi_api");
+  const needsPi    = instr.some(c => c.source === "pi_html");
+
+  lines.push(`import os, requests`);
+  if (needsObspy) lines.push(`from obspy.clients.fdsn import Client as FDSNClient`);
+  if (needsObspy) lines.push(`from obspy import UTCDateTime`);
+  if (needsPi)    lines.push(`from bs4 import BeautifulSoup`);
+  lines.push(``);
+  lines.push(`START = "2015-04-25T00:00:00"`);
+  lines.push(`END   = "2015-05-09T00:00:00"`);
+  lines.push(``);
+
+  for (const c of instr) {
+    const id = c.id.replace(/::.*$/, "");
+    lines.push(`# ── ${c.title} ──`);
+
+    if (c.source === "earthscope") {
+      const station = c.station || id.replace("EARTHSCOPE-OO-", "");
+      lines.push(`client = FDSNClient("IRIS")`);
+      lines.push(`st = client.get_waveforms(`);
+      lines.push(`    network="OO", station="${station}", location="*",`);
+      lines.push(`    channel="BH*",`);
+      lines.push(`    starttime=UTCDateTime(START), endtime=UTCDateTime(END)`);
+      lines.push(`)`);
+      lines.push(`st.write("${station}.mseed", format="MSEED")`);
+      lines.push(`print(st)`);
+
+    } else if (c.source === "ooi_api") {
+      const segs = id.split("-");
+      const site = segs[0] || "SITE";
+      const node = segs[1] || "NODE";
+      const inst = segs.slice(2).join("-") || "INSTRUMENT";
+      lines.push(`OOI_USER  = os.environ["OOI_USERNAME"]`);
+      lines.push(`OOI_TOKEN = os.environ["OOI_TOKEN"]`);
+      lines.push(`url = (`);
+      lines.push(`    "https://ooinet.oceanobservatories.org/api/m2m/12576/sensor/inv"`);
+      lines.push(`    f"/${site}/${node}/${inst}/streamed/auto"`);
+      lines.push(`    f"?beginDT={START}&endDT={END}"`);
+      lines.push(`)`);
+      lines.push(`r = requests.get(url, auth=(OOI_USER, OOI_TOKEN))`);
+      lines.push(`r.raise_for_status()`);
+      lines.push(`with open("${id}.json", "w") as f:`);
+      lines.push(`    f.write(r.text)`);
+      lines.push(`print("Saved", len(r.json()), "records")`);
+
+    } else if (c.source === "pi_html") {
+      const base = c.pi_base_url || `http://piweb.ooirsn.uw.edu/${id.toLowerCase()}/`;
+      if (base) {
+        lines.push(`base_url = "${base}"`);
+        lines.push(`r = requests.get(base_url, timeout=30)`);
+        lines.push(`soup = BeautifulSoup(r.text, "html.parser")`);
+        lines.push(`links = [a["href"] for a in soup.find_all("a", href=True)`);
+        lines.push(`         if not a["href"].startswith("?")]`);
+        lines.push(`print(f"Found {len(links)} entries at {base_url}")`);
+      } else {
+        lines.push(`# No programmatic URL available for this instrument.`);
+        lines.push(`# Data must be accessed manually.`);
+      }
+    }
+
+    lines.push(``);
+  }
+
+  return lines.join("\n");
+}
+
+function highlight(code) {
+  return code
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/(#[^\n]*)/g, `<span class="tok-comment">$1</span>`)
+    .replace(/\b(import|from|as|def|return|for|in|if|with|print|open|raise)\b/g,
+             `<span class="tok-keyword">$1</span>`)
+    .replace(/("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*')/g, `<span class="tok-string">$1</span>`)
+    .replace(/\b(\d+)\b/g, `<span class="tok-number">$1</span>`);
+}
+
+function renderScript(chunks) {
+  const hint    = document.getElementById("scriptHint");
+  const content = document.getElementById("scriptContent");
+  const pre     = document.getElementById("scriptPre");
+  const label   = document.getElementById("scriptLabel");
+  const dlBtn   = document.getElementById("scriptDownloadBtn");
+
+  const seen = new Set();
+  const instr = chunks
+    .filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script")
+    .filter(c => { const base = c.id.replace(/::.*$/, ""); return !seen.has(base) && seen.add(base); })
+    .slice(0, 2);
+  if (!instr.length) { hint.style.display = ""; content.hidden = true; return; }
+
+  const code = generateScript(instr);
+  hint.style.display = "none";
+  content.hidden = false;
+  label.textContent = instr.length === 1
+    ? `fetch_${instr[0].id.replace(/::.*$/, "").replace(/[^a-z0-9]/gi, "_").toLowerCase()}.py`
+    : "fetch_data.py";
+  pre.innerHTML = highlight(code);
+
+  const blob = new Blob([code], { type: "text/x-python" });
+  dlBtn.href = URL.createObjectURL(blob);
+  dlBtn.download = label.textContent;
+}
+
 // ── URL helpers ───────────────────────────────────────────────────────────────
 
 // PI instrument data pages — exact URLs from catalog/pi-pages.json
@@ -983,6 +1097,7 @@ async function handleNewQuery(query) {
     ? paperBoostedContext(bm25, semantic)
     : hybridFuse(bm25, semantic);
   renderInstruments(context);
+  renderScript(context);
 
   // DATA_REQUEST: get AI acknowledgment (cheap /ack call) then build plan
   if (intent === "DATA_REQUEST") {

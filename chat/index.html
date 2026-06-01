@@ -96,6 +96,29 @@
     </form>
   </section>
 
+  <!-- Script panel -->
+  <aside class="script-panel" id="scriptPanel">
+    <h3 class="panel-title">Data Pull Script</h3>
+    <p class="panel-hint" id="scriptHint">A download script for the top matched instruments will appear here after your query.</p>
+    <div id="scriptContent" hidden>
+      <div class="script-block">
+        <div class="script-terminal-header">
+          <div class="term-dot"></div>
+          <div class="term-dot"></div>
+          <div class="term-dot"></div>
+          <span class="script-terminal-label" id="scriptLabel">fetch_data.py</span>
+        </div>
+        <pre class="script-pre" id="scriptPre"></pre>
+      </div>
+      <a class="script-download-btn" id="scriptDownloadBtn" download="fetch_data.py" href="#">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M7 1v8M3 6l4 4 4-4M2 12h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Download fetch_data.py
+      </a>
+    </div>
+  </aside>
+
 </main>
 
 <!-- Password gate -->
