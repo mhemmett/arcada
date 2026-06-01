@@ -369,7 +369,6 @@ const STREAM_BY_TYPE = {
 const PI_BASE_URLS = {
   "PI-OVRSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/OVRSRA101/",
   "PI-QNTSRA101":    "http://piweb.ooirsn.uw.edu/marum/data/QNTSRA101/",
-  "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
   "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
   "PI-A0ABPA301":    "http://piweb.ooirsn.uw.edu/a0a/data/A0ABPA301_data/",
@@ -897,7 +896,6 @@ function renderScriptInChat(chunks, query, prebuiltCode = null) {
 const PI_PAGES = {
   "PI-OVRSRA101":    "https://oceanobservatories.org/pi-instrument/marum-southern-hydrate-ridge-overview-sonar-ovrsra101/",
   "PI-QNTSRA101":    "https://oceanobservatories.org/pi-instrument/marum-quantification-sonar-southern-hydrate-ridge/",
-  "PI-RASSP":        "http://piweb.ooirsn.uw.edu/marum/data/RASSP/",
   "PI-CTDPFA110":    "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
   "PI-CAMPIA101":    "http://piweb.ooirsn.uw.edu/marum/data/CAMPIA101/",
   "PI-A0ABPA301":    "https://oceanobservatories.org/pi-instrument/a-0-a-calibrated-pressure-instrument/",
