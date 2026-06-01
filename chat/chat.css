@@ -120,7 +120,7 @@ body {
 .chat-main {
   flex: 1;
   display: grid;
-  grid-template-columns: 240px 1fr 260px;
+  grid-template-columns: 240px 1fr;
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
@@ -141,18 +141,107 @@ body {
   overflow-y: auto;
 }
 
-/* ── Script Panel ────────────────────────────────────────────────── */
-.script-panel {
-  background: var(--bg-panel);
+/* ── Inline code card (rendered inside chat bubbles) ─────────────── */
+.code-card {
   border: 1px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
-  position: sticky;
-  top: 72px;
-  max-height: calc(100vh - 90px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-top: 0.5rem;
+  position: relative;
+}
+.code-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+.code-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border-soft);
+}
+.code-card-dots { display: flex; gap: 0.3rem; }
+.code-card-dots .term-dot { width: 7px; height: 7px; border-radius: 50%; }
+.code-card-dots .term-dot:nth-child(1) { background: #ff5f57; opacity: 0.7; }
+.code-card-dots .term-dot:nth-child(2) { background: #febc2e; opacity: 0.7; }
+.code-card-dots .term-dot:nth-child(3) { background: #28c840; opacity: 0.7; }
+.code-card-filename {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  color: var(--text-muted);
+  flex: 1;
+  letter-spacing: 0.05em;
+}
+.code-copy-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: none;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  padding: 0.18rem 0.45rem;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.code-copy-btn:hover { color: var(--text); border-color: var(--accent); background: var(--accent-glow); }
+.code-card-pre {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg-input);
+  padding: 0.85rem 0.9rem;
+  overflow-x: auto;
+  white-space: pre;
+  max-height: 420px;
   overflow-y: auto;
 }
+.code-card-pre .tok-comment { color: var(--text-faint); font-style: italic; }
+.code-card-pre .tok-keyword { color: var(--accent); }
+.code-card-pre .tok-string  { color: #2e7d32; }
+[data-theme="dark"] .code-card-pre .tok-string { color: #81c784; }
+.code-card-pre .tok-number  { color: #8a4000; }
+[data-theme="dark"] .code-card-pre .tok-number { color: #ffb74d; }
+.code-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--bg-card);
+  border-top: 1px solid var(--border-soft);
+}
+.code-download-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  padding: 0.3rem 0.65rem;
+  text-decoration: none;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+.code-download-btn:hover { background: var(--accent-dim); }
+.code-size-hint {
+  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
 
+/* kept for old script-panel DOM references that may linger */
 .script-block {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);

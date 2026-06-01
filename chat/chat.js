@@ -825,45 +825,63 @@ function expandSeismometersByLocation(context, catalog) {
   return [...context, ...additions];
 }
 
-function clearScript() {
-  const hint    = document.getElementById("scriptHint");
-  const content = document.getElementById("scriptContent");
-  if (hint)    hint.style.display = "";
-  if (content) content.hidden = true;
-}
-
-function renderScript(chunks, query) {
-  const hint     = document.getElementById("scriptHint");
-  const content  = document.getElementById("scriptContent");
-  const pre      = document.getElementById("scriptPre");
-  const label    = document.getElementById("scriptLabel");
-  const dlBtn    = document.getElementById("scriptDownloadBtn");
-  const sizeEl   = document.getElementById("scriptSizeEstimate");
-
+function renderScriptInChat(chunks, query) {
   const seen = new Set();
   const instr = chunks
     .filter(c => c.type !== "paper" && c.type !== "site-context" && c.type !== "script")
     .filter(c => { const base = c.id.replace(/::.*$/, ""); return !seen.has(base) && seen.add(base); })
     .slice(0, 2);
-  if (!instr.length) { hint.style.display = ""; content.hidden = true; return; }
+  if (!instr.length) return;
 
-  const { start, end, days } = extractDates(query);
-  const code = generateScript(instr, query);
-  hint.style.display = "none";
-  content.hidden = false;
-  label.textContent = instr.length === 1
+  const { days } = extractDates(query);
+  const filename = instr.length === 1
     ? `fetch_${instr[0].id.replace(/::.*$/, "").replace(/[^a-z0-9]/gi, "_").toLowerCase()}.py`
     : "fetch_data.py";
-  pre.innerHTML = highlight(code);
+  const code     = generateScript(instr, query);
+  const sizeText = `Est. download: ${fmtBytes(estimateSize(instr, days))} over ${days} day${days !== 1 ? "s" : ""}`;
 
+  const contentEl = addMessage("assistant", "");
+  contentEl.innerHTML = `
+    <div class="code-card">
+      <div class="code-card-header">
+        <div class="code-card-dots">
+          <span class="term-dot"></span>
+          <span class="term-dot"></span>
+          <span class="term-dot"></span>
+        </div>
+        <span class="code-card-filename">${filename}</span>
+        <button class="code-copy-btn" type="button">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+            <rect x="3.5" y="0.5" width="7" height="7.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+            <path d="M1 3.5H.5a.5.5 0 0 0-.5.5V10a.5.5 0 0 0 .5.5H7a.5.5 0 0 0 .5-.5V10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          Copy
+        </button>
+      </div>
+      <pre class="code-card-pre">${highlight(code)}</pre>
+      <div class="code-card-footer">
+        <a class="code-download-btn" download="${filename}" href="#">
+          <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+            <path d="M5.5 1v7M2.5 6l3 3 3-3M1 10h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Download
+        </a>
+        <span class="code-size-hint">${sizeText}</span>
+      </div>
+    </div>`;
+
+  const copyBtn = contentEl.querySelector(".code-copy-btn");
+  const origInner = copyBtn.innerHTML;
+  copyBtn.addEventListener("click", () => {
+    navigator.clipboard.writeText(code).then(() => {
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.innerHTML = origInner; }, 1500);
+    });
+  });
+
+  const dlBtn = contentEl.querySelector(".code-download-btn");
   const blob = new Blob([code], { type: "text/x-python" });
   dlBtn.href = URL.createObjectURL(blob);
-  dlBtn.download = label.textContent;
-
-  if (sizeEl) {
-    const bytes = estimateSize(instr, days);
-    sizeEl.textContent = `Est. download: ${fmtBytes(bytes)} over ${days} day${days !== 1 ? "s" : ""}`;
-  }
 }
 
 // ── URL helpers ───────────────────────────────────────────────────────────────
@@ -1213,13 +1231,6 @@ async function handleNewQuery(query) {
 
   renderInstruments(displayContext);
 
-  // Script panel only for data requests
-  if (intent === "DATA_REQUEST") {
-    renderScript(displayContext, query);
-  } else {
-    clearScript();
-  }
-
   // Gemini response
   setStatus("Generating response…");
   const contentEl = addMessage("assistant", "");
@@ -1230,6 +1241,9 @@ async function handleNewQuery(query) {
   HISTORY.push({ role: "user",  parts: [{ text: query    }] });
   HISTORY.push({ role: "model", parts: [{ text: fullText }] });
   HISTORY = pruneHistory(HISTORY);
+
+  // Render data pull script inline after the assistant response
+  if (intent === "DATA_REQUEST") renderScriptInChat(displayContext, query);
 }
 
 
