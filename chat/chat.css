@@ -204,12 +204,6 @@ body {
   max-height: 420px;
   overflow-y: auto;
 }
-.code-card-pre .tok-comment { color: var(--text-faint); font-style: italic; }
-.code-card-pre .tok-keyword { color: var(--accent); }
-.code-card-pre .tok-string  { color: #2e7d32; }
-[data-theme="dark"] .code-card-pre .tok-string { color: #81c784; }
-.code-card-pre .tok-number  { color: #8a4000; }
-[data-theme="dark"] .code-card-pre .tok-number { color: #ffb74d; }
 .code-card-footer {
   display: flex;
   align-items: center;
