@@ -2714,31 +2714,6 @@
       "start_date": "2018-07-29"
     },
     {
-      "id": "PI-CTDPFA110",
-      "name": "ASHES PI CTD (CTDPFA110)",
-      "type": "ctd",
-      "source": "pi_html",
-      "pi_base_url": "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
-      "instrument_code": "CTDPFA110",
-      "location": "ASHES Hydrothermal Field, Axial Seamount",
-      "latitude": 45.9337,
-      "longitude": -130.0135,
-      "depth_m": 1542,
-      "description": "PI-operated CTD profiler at ASHES hydrothermal vent field recording temperature, salinity, and pressure near the vent exit.",
-      "keywords": [
-        "ctd",
-        "temperature",
-        "salinity",
-        "pressure",
-        "hydrothermal",
-        "ashes",
-        "axial seamount"
-      ],
-      "format": "Daily .dat files (CTDPFA110_IP_PORT_TIMESTAMP_UTC.dat)",
-      "directory_pattern": "{YYYY}/{MM}/CTDPFA110_IP_PORT_{YYYYMMDD}T{HHMMSS}_UTC.dat",
-      "start_date": "2018-01-01"
-    },
-    {
       "id": "PI-QNTSRA101",
       "name": "Hydrate Ridge Rotary Sonar (QNTSRA101)",
       "type": "sonar",

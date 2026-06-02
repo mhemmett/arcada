@@ -415,7 +415,14 @@ async function main() {
   const reused   = chunks.length - toEmbed.length;
   console.log(`  ${reused} chunks reused from cache, ${toEmbed.length} need embedding`);
 
-  // Embed only new/changed chunks
+  // Embed only new/changed chunks.
+  // Token-aware throttle: gemini-embedding-2 free tier is 30k TPM.
+  // Track tokens sent in a rolling 60s window; wait out the window before
+  // sending a batch that would push us over the limit.
+  const TPM_LIMIT = 28000; // 2k headroom below the 30k cap
+  let windowStart  = Date.now();
+  let windowTokens = 0;
+
   const newVecMap = new Map();
   if (toEmbed.length > 0) {
     const batchSize = CONFIG.batchSize || 25;
@@ -423,12 +430,29 @@ async function main() {
       const batch = toEmbed.slice(i, i + batchSize);
       const batchNum = Math.floor(i / batchSize) + 1;
       const totalBatches = Math.ceil(toEmbed.length / batchSize);
-      console.log(`  Embedding batch ${batchNum}/${totalBatches} (${batch.length} chunks)...`);
+
+      // Estimate tokens for this batch (rough: 1 token ≈ 4 chars)
+      const batchTokens = batch.reduce((s, c) => s + Math.ceil(c.embedText.length / 4), 0);
+
+      // Reset window if a full minute has elapsed
+      if (Date.now() - windowStart >= 60000) {
+        windowStart  = Date.now();
+        windowTokens = 0;
+      }
+
+      // If this batch would push us over the TPM limit, wait out the window
+      if (windowTokens + batchTokens > TPM_LIMIT) {
+        const wait = 60000 - (Date.now() - windowStart) + 1000;
+        console.log(`  TPM limit approaching (${windowTokens} used) — waiting ${Math.ceil(wait / 1000)}s...`);
+        await new Promise(r => setTimeout(r, wait));
+        windowStart  = Date.now();
+        windowTokens = 0;
+      }
+
+      console.log(`  Embedding batch ${batchNum}/${totalBatches} (${batch.length} chunks, ~${batchTokens} tokens)...`);
       const vecs = await embedBatch(batch.map(c => c.embedText));
       batch.forEach((c, j) => newVecMap.set(contentKey(c), l2Normalize(vecs[j])));
-      if (i + batchSize < toEmbed.length) {
-        await new Promise(r => setTimeout(r, 15000)); // stay under rate limit
-      }
+      windowTokens += batchTokens;
     }
   }
 
