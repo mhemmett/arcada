@@ -77,7 +77,7 @@
     {
       "id": "PI-DAS25",
       "instrument_code": "DAS25",
-      "name": "RCA DAS 2025 Deployment (ongoing)",
+      "name": "RCA DAS 2025 Deployment",
       "base_url": "http://piweb.ooirsn.uw.edu/das25/data/",
       "index_type": "apache_directory",
       "directory_pattern": "{MultiDAS|OptoDAS}/{YYYY}/",
