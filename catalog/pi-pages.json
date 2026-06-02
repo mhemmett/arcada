@@ -22,19 +22,6 @@
       "notes": "Data stored as burst files. Each directory is a measurement window."
     },
     {
-      "id": "PI-CTDPFA110",
-      "instrument_code": "CTDPFA110",
-      "name": "ASHES PI CTD",
-      "base_url": "http://piweb.ooirsn.uw.edu/marum/data/CTDPFA110/",
-      "index_type": "apache_directory",
-      "directory_pattern": "{YYYY}/{MM}/",
-      "file_extension": ".dat",
-      "file_format": "text",
-      "parse_strategy": "seabird_ctd_dat",
-      "time_resolution": "per_file",
-      "notes": "Daily .dat files with SBE CTD data. Filename: CTDPFA110_IP_PORT_TIMESTAMP_UTC.dat"
-    },
-    {
       "id": "PI-QNTSRA101",
       "instrument_code": "QNTSRA101",
       "name": "Hydrate Ridge Rotary Sonar",
