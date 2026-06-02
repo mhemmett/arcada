@@ -11,6 +11,8 @@ const FALLBACK_MODELS = [
   "gemini-2.0-flash-lite",
   "gemini-2.0-flash",
   "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-1.5-flash",
 ];
 
 const MAX_CONTEXT_LEN = 20000; // chars — hard cap on context block before sending to Gemini
