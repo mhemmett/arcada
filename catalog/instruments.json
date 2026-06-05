@@ -4,7 +4,7 @@
   "instruments": [
     {
       "id": "RS01SBPD-DP01A-01-CTDPFL104",
-      "name": "Oregon Slope Base Deep Profiler CTD Profiler",
+      "name": "Oregon Slope Base Deep Profiler CTD",
       "type": "ctd",
       "source": "ooi_api",
       "site": "RS01SBPD",
@@ -172,7 +172,7 @@
     },
     {
       "id": "RS01SBPS-PC01A-06-VADCPA101",
-      "name": "Oregon Slope Base Shallow Profiler Vertical ADCP",
+      "name": "Oregon Slope Base Shallow Profiler Vertical ADCP A",
       "type": "adcp",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -197,7 +197,7 @@
     },
     {
       "id": "RS01SBPS-PC01A-06-VADCPB101",
-      "name": "Oregon Slope Base Shallow Profiler Vertical ADCP",
+      "name": "Oregon Slope Base Shallow Profiler Vertical ADCP B",
       "type": "adcp",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -247,7 +247,7 @@
     },
     {
       "id": "RS01SBPS-PC01A-4A-CTDPFA103",
-      "name": "Oregon Slope Base Shallow Profiler CTD Profiler",
+      "name": "Oregon Slope Base Shallow Profiler CTD (Platform)",
       "type": "ctd",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -278,7 +278,7 @@
     },
     {
       "id": "RS01SBPS-PC01A-4A-DOSTAD103",
-      "name": "Oregon Slope Base Shallow Profiler Dissolved Oxygen",
+      "name": "Oregon Slope Base Shallow Profiler Dissolved Oxygen (Platform)",
       "type": "dissolved_oxygen",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -304,7 +304,7 @@
     },
     {
       "id": "RS01SBPS-PC01A-4B-PHSENA102",
-      "name": "Oregon Slope Base Shallow Profiler pH Sensor",
+      "name": "Oregon Slope Base Shallow Profiler pH Sensor (Platform)",
       "type": "ph",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -360,7 +360,7 @@
     },
     {
       "id": "RS01SBPS-SF01A-2A-CTDPFA102",
-      "name": "Oregon Slope Base Shallow Profiler CTD Profiler",
+      "name": "Oregon Slope Base Shallow Profiler CTD (Science Frame)",
       "type": "ctd",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -391,7 +391,7 @@
     },
     {
       "id": "RS01SBPS-SF01A-2A-DOFSTA102",
-      "name": "Oregon Slope Base Shallow Profiler Dissolved Oxygen",
+      "name": "Oregon Slope Base Shallow Profiler Dissolved Oxygen (Science Frame)",
       "type": "dissolved_oxygen",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -416,7 +416,7 @@
     },
     {
       "id": "RS01SBPS-SF01A-2D-PHSENA101",
-      "name": "Oregon Slope Base Shallow Profiler pH Sensor",
+      "name": "Oregon Slope Base Shallow Profiler pH Sensor (Science Frame)",
       "type": "ph",
       "source": "ooi_api",
       "site": "RS01SBPS",
@@ -729,7 +729,7 @@
     },
     {
       "id": "RS01SLBS-MJ01A-06-PRESTA101",
-      "name": "Oregon Slope Base Seafloor Seafloor Pressure",
+      "name": "Oregon Slope Base Seafloor Pressure",
       "type": "pressure",
       "source": "ooi_api",
       "site": "RS01SLBS",
@@ -1155,7 +1155,7 @@
     },
     {
       "id": "RS03AXBS-MJ03A-06-PRESTA301",
-      "name": "Axial Seamount Base Seafloor Seafloor Pressure",
+      "name": "Axial Seamount Base Seafloor Pressure",
       "type": "pressure",
       "source": "ooi_api",
       "site": "RS03AXBS",
@@ -1207,7 +1207,7 @@
     },
     {
       "id": "RS03AXPD-DP03A-01-CTDPFL304",
-      "name": "Axial Seamount Deep Profiler CTD Profiler",
+      "name": "Axial Seamount Deep Profiler CTD",
       "type": "ctd",
       "source": "ooi_api",
       "site": "RS03AXPD",
@@ -1426,7 +1426,7 @@
     },
     {
       "id": "RS03AXPS-PC03A-4A-CTDPFA303",
-      "name": "Axial Seamount Shallow Profiler CTD Profiler",
+      "name": "Axial Seamount Shallow Profiler CTD (Platform)",
       "type": "ctd",
       "source": "ooi_api",
       "site": "RS03AXPS",
@@ -1457,7 +1457,7 @@
     },
     {
       "id": "RS03AXPS-PC03A-4A-DOSTAD303",
-      "name": "Axial Seamount Shallow Profiler Dissolved Oxygen",
+      "name": "Axial Seamount Shallow Profiler Dissolved Oxygen (Platform)",
       "type": "dissolved_oxygen",
       "source": "ooi_api",
       "site": "RS03AXPS",
@@ -1483,7 +1483,7 @@
     },
     {
       "id": "RS03AXPS-PC03A-4B-PHSENA302",
-      "name": "Axial Seamount Shallow Profiler pH Sensor",
+      "name": "Axial Seamount Shallow Profiler pH Sensor (Platform)",
       "type": "ph",
       "source": "ooi_api",
       "site": "RS03AXPS",
@@ -1539,7 +1539,7 @@
     },
     {
       "id": "RS03AXPS-SF03A-2A-CTDPFA302",
-      "name": "Axial Seamount Shallow Profiler CTD Profiler",
+      "name": "Axial Seamount Shallow Profiler CTD (Science Frame)",
       "type": "ctd",
       "source": "ooi_api",
       "site": "RS03AXPS",
@@ -1570,7 +1570,7 @@
     },
     {
       "id": "RS03AXPS-SF03A-2A-DOFSTA302",
-      "name": "Axial Seamount Shallow Profiler Dissolved Oxygen",
+      "name": "Axial Seamount Shallow Profiler Dissolved Oxygen (Science Frame)",
       "type": "dissolved_oxygen",
       "source": "ooi_api",
       "site": "RS03AXPS",
@@ -1595,7 +1595,7 @@
     },
     {
       "id": "RS03AXPS-SF03A-2D-PHSENA301",
-      "name": "Axial Seamount Shallow Profiler pH Sensor",
+      "name": "Axial Seamount Shallow Profiler pH Sensor (Science Frame)",
       "type": "ph",
       "source": "ooi_api",
       "site": "RS03AXPS",
@@ -1917,7 +1917,7 @@
     },
     {
       "id": "RS03INT1-MJ03C-09-THSPHA301",
-      "name": "International District Hydrothermal Field 1 Vent Fluid Thermistor/pH",
+      "name": "International District Hydrothermal Field 1 Vent Fluid Thermistor/pH Sensor 1",
       "type": "thermistor",
       "source": "ooi_api",
       "site": "RS03INT1",
@@ -1947,7 +1947,7 @@
     },
     {
       "id": "RS03INT1-MJ03C-09-TRHPHA302",
-      "name": "International District Hydrothermal Field 1 Vent Fluid Thermistor/pH",
+      "name": "International District Hydrothermal Field 1 Vent Fluid Thermistor/pH Sensor 2",
       "type": "thermistor",
       "source": "ooi_api",
       "site": "RS03INT1",
@@ -1977,7 +1977,7 @@
     },
     {
       "id": "RS03INT1-MJ03C-10-TRHPHA301",
-      "name": "International District Hydrothermal Field 1 Vent Fluid Thermistor/pH",
+      "name": "International District Hydrothermal Field 1 Vent Fluid Thermistor/pH Sensor 3",
       "type": "thermistor",
       "source": "ooi_api",
       "site": "RS03INT1",
