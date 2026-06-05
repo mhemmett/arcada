@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>aRCADA: a Regional Cabled Array Data Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --bg2: #edf1f8;
+    --bg3: #e4ebf5;
+    --surface: #ffffff;
+    --surface2: #f0f4fb;
+    --teal: #0055cc;
+    --teal-dim: #1a6ddd;
+    --teal-glow: rgba(0,85,204,0.10);
+    --teal-glow2: rgba(0,85,204,0.05);
+    --text: #0a1a3a;
+    --text2: #2a4070;
+    --text3: #7090b8;
+    --border: rgba(0,85,204,0.22);
+    --border2: rgba(0,85,204,0.10);
+    --nav-bg: rgba(245,247,251,0.95);
+  }
+
+  [data-theme="dark"] {
+    --bg: #050d1a;
+    --bg2: #0a1628;
+    --bg3: #0e1e35;
+    --surface: #0a1628;
+    --surface2: #0e1e35;
+    --teal: #00b4d8;
+    --teal-dim: #0090b0;
+    --teal-glow: rgba(0,180,216,0.12);
+    --teal-glow2: rgba(0,180,216,0.06);
+    --text: #dce8f8;
+    --text2: #8ab0d8;
+    --text3: #3a5878;
+    --border: rgba(0,180,216,0.25);
+    --border2: rgba(0,180,216,0.12);
+    --nav-bg: rgba(5,13,26,0.95);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.25rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border2);
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo .logo-arc { color: var(--teal); }
+  .nav-logo .logo-version { color: var(--text3); font-weight: 400; font-size: 0.75rem; letter-spacing: 0.05em; margin-left: 0.4rem; }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--teal); }
+
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--text3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px; height: 32px;
+    padding: 0;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .theme-toggle:hover { color: var(--teal); border-color: var(--teal); }
+
+  /* ── HERO ── */
+  .post-hero {
+    padding: 9rem 2rem 4rem;
+    max-width: 820px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  .post-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .post-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--teal);
+  }
+
+  .post-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .post-title .accent { color: var(--teal); }
+
+  .post-byline {
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 0.5rem;
+  }
+
+  .post-links {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .post-links a {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    transition: all 0.2s;
+  }
+  .post-links a:hover {
+    background: var(--teal-glow);
+  }
+
+  /* ── HERO IMAGE ── */
+  .hero-image {
+    width: 100%;
+    margin: 3rem 0 0;
+    border: 1px solid var(--border2);
+    display: block;
+  }
+
+  /* ── ARTICLE BODY ── */
+  .post-body {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+
+  .post-section {
+    margin-bottom: 4rem;
+  }
+
+  .post-section-label {
+    font-size: 0.62rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .post-section-label::before {
+    content: '';
+    display: block;
+    width: 18px; height: 1px;
+    background: var(--teal);
+  }
+
+  .post-section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.3rem, 3vw, 1.9rem);
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.01em;
+  }
+
+  .post-p {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--text2);
+    margin-bottom: 1.25rem;
+  }
+
+  .post-p:last-child { margin-bottom: 0; }
+
+  .post-p strong {
+    font-weight: 400;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.92em;
+  }
+
+  /* ── FIGURES ── */
+  .post-figure {
+    margin: 2.5rem 0;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .post-figure img {
+    width: 100%;
+    display: block;
+  }
+
+  .post-caption {
+    padding: 0.75rem 1rem;
+    font-size: 0.68rem;
+    color: var(--text3);
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    border-top: 1px solid var(--border2);
+    font-family: 'DM Mono', monospace;
+  }
+  .post-caption strong {
+    color: var(--teal);
+    font-weight: 400;
+  }
+
+  /* ── PULL QUOTE ── */
+  .pull-quote {
+    margin: 2.5rem 0;
+    padding: 1.5rem 1.5rem 1.5rem 2rem;
+    border-left: 2px solid var(--teal);
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-left: 3px solid var(--teal);
+  }
+
+  .pull-quote p {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: var(--text);
+    font-weight: 300;
+  }
+
+  /* ── DIVIDER ── */
+  .post-divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--teal), transparent);
+    margin: 3rem 0;
+    opacity: 0.3;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 3rem 2rem;
+    border-top: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    color: var(--teal);
+    text-transform: uppercase;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .footer-links a {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--teal); }
+
+  .footer-note {
+    font-size: 0.65rem;
+    color: var(--text3);
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .post-hero { padding: 7rem 1.25rem 3rem; }
+    .post-body { padding: 2.5rem 1.25rem 4rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>
+<script>(function(){var t=localStorage.getItem('arcada-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');})()</script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="../index.html"><span class="logo-arc">a</span>RCADA<span class="logo-version">/ v0.1-beta</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">About</a></li>
+    <li><a href="../chat/index.html">Data Request</a></li>
+    <li><a href="index.html" class="active">Blog</a></li>
+    <li><a href="https://github.com/mhemmett/arcada" target="_blank" rel="noopener">GitHub</a></li>
+  </ul>
+  <button class="theme-toggle" id="themeToggle" aria-label="Switch to dark mode">
+    <svg class="icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" hidden>
+      <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.22 3.22l1.42 1.42M11.36 11.36l1.42 1.42M3.22 12.78l1.42-1.42M11.36 4.64l1.42-1.42" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <svg class="icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M13.5 10.5A6 6 0 0 1 5.5 2.5a6 6 0 1 0 8 8z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</nav>
+
+<!-- POST HERO -->
+<div class="post-hero">
+  <div class="post-eyebrow">CSE 599 M · Spring 2026 · University of Washington</div>
+  <h1 class="post-title"><span class="accent">aRCADA</span>: a Regional Cabled Array Data Assistant</h1>
+  <div class="post-byline">Michael Hemmett &amp; Anjani Mirchandani · University of Washington</div>
+  <div class="post-links">
+    <a href="../chat/index.html">Try aRCADA →</a>
+    <a href="https://github.com/mhemmett/arcada" target="_blank" rel="noopener">View Code</a>
+  </div>
+  <img class="hero-image" src="arcada_title.png" alt="aRCADA interface screenshot">
+</div>
+
+<!-- POST BODY -->
+<article class="post-body">
+
+  <!-- THE RCA -->
+  <div class="post-section">
+    <div class="post-section-label">Background</div>
+    <h2 class="post-section-title">The Regional Cabled Array</h2>
+    <p class="post-p">Off the coast of Oregon, a network of instruments sits on the seafloor, quietly recording one of the most dynamic environments on Earth. Ocean bottom seismometers capture the rumble of earthquakes and volcanic eruptions. Pressure sensors track the gradual rise of the seafloor as a volcanic caldera inflates beneath it. Hydrophones listen for the acoustic signatures of methane bubbles rising from cold seeps. Together, these instruments — as part of the NSF-funded Ocean Observatories Initiative (OOI) Regional Cabled Array (RCA) — have been generating a continuous, decade-long record of the Juan de Fuca tectonic plate, home to the Cascadia Subduction Zone, methane seeps, hydrothermal vents, and Axial Seamount, an active submarine volcano.</p>
+    <p class="post-p">The data is rich and abundant, bridging marine geology and geophysics as well as biological, chemical, and physical oceanography through over 140 seafloor instruments — but reliably accessing all this diverse data is a bottleneck to interdisciplinary research output.</p>
+
+    <div class="post-divider"></div>
+
+    <h2 class="post-section-title">The Problem: A Decade of Interdisciplinary Data, Limited by Fragmented Systems</h2>
+    <p class="post-p">The RCA hosts dozens of instruments across two major networks, OOI and EarthScope, plus a collection of PI-operated instruments managed by individual researchers. Some instruments offer clean, programmatic access through a REST API. Others store raw sensor readings on standalone HTML pages with no metadata, no consistent structure, and no documentation. A geochemist who wants to compare methane flux anomalies with seismic activity doesn't just need domain expertise — they also need to become fluent in two completely different data retrieval systems, build a web scraper for an HTML site, and manually stitch together data streams that were never designed to talk to each other.</p>
+    <p class="post-p">The result? Researchers invest considerable time accessing data rather than pushing the bounds of science — or worse, they only use the instrument data with which they are already familiar. Cross-disciplinary science — the kind that could reveal how a submarine volcanic eruption contributes to trace iron cycling in the ocean, or how slow-slip earthquake cycles are related to methane seep activity — becomes challenging, not because the data doesn't exist, but because accessing it is too inefficient.</p>
+
+    <div class="post-figure">
+      <img src="data_sources_arcada.png" alt="Data sources diagram showing EarthScope, OOI M2M, and HTML sites">
+      <div class="post-caption"><strong>Figure 1</strong> — EarthScope, OOI M2M, and HTML sites make up the data storage locations for the RCA.</div>
+    </div>
+  </div>
+
+  <!-- APPROACH -->
+  <div class="post-section">
+    <div class="post-section-label">System Design</div>
+    <h2 class="post-section-title">Our Approach: aRCADA</h2>
+    <p class="post-p">aRCADA (a Regional Cabled Array Data Assistant) is an AI-powered framework that lets researchers access RCA data through plain-language requests. Instead of learning API endpoints or parsing HTML directory listings manually, a researcher can simply ask:</p>
+
+    <div class="pull-quote">
+      <p>"Show me bottom pressure and seismic data near Axial Seamount for the two weeks following the 2015 eruption."</p>
+    </div>
+
+    <p class="post-p">aRCADA interprets the request, identifies the relevant instruments across OOI, EarthScope, and PI-operated sources, and surfaces them in a unified interface.</p>
+
+    <p class="post-p">The system is built in three layers. A curated instrument catalog captures metadata for every relevant instrument: its location, data type, source system, and scientific context, as well as papers published using those instruments. The catalog is built with instrument specifications and descriptions from the RCA website, alongside specific metadata pulled from data storage locations. All of these are pre-built and stored locally to keep response times fast. Additionally, the catalog includes abstracts for all papers published on RCA data, as well as full-text content for open-access papers — also built locally from a Zotero folder to minimize per-message latency. These are indexed into low-dimensional embedding space by chunk, and each catalog update is re-indexed against the previous embedding to minimize token cost.</p>
+
+    <div class="post-figure">
+      <img src="arcada_pipeline.png" alt="Backend pipeline architecture for aRCADA data requests">
+      <div class="post-caption"><strong>Figure 2</strong> — Backend pipeline architecture for aRCADA data requests. Diagram generated with ChatGPT.</div>
+    </div>
+
+    <p class="post-p">A retrieval system uses BM25 keyword search to match plain-language queries against the catalog, surfacing the most relevant instruments and publications for any given request. Separate BM25 searches are performed for instruments and for papers, where the four best-matched instruments and papers are returned. Each instrument and paper is assigned one vote, such that the number of embedded chunks does not unequally bias results toward instruments with more known information. Finally, a large language model (powered by Gemini's Flash Lite 2.0, among several other lightweight Gemini models) is given the relevant chunks for top-matching instruments and papers as well as the user's request, to provide a conversational interface explaining what instruments are available, what they measure, what research has been published, and what a data request would look like — with an interactive data pull script interface.</p>
+
+    <div class="post-figure">
+      <img src="arcada_architecture.png" alt="aRCADA system architecture diagram">
+      <div class="post-caption">System architecture overview. The frontend is deployed as a static site on GitHub Pages, with a Cloudflare Worker handling API routing. This keeps the architecture lightweight and cost-effective — no servers to manage and no infrastructure to maintain.</div>
+    </div>
+  </div>
+
+  <!-- WHAT WORKS -->
+  <div class="post-section">
+    <div class="post-section-label">Current Status</div>
+    <h2 class="post-section-title">What Works Today</h2>
+    <p class="post-p">The instrument discovery and literature review components are working end-to-end. A researcher can type a query like "What instruments can detect methane bubble plumes at Southern Hydrate Ridge?" on the "Ask a Question" tab, and within seconds, they see a ranked list of matched instruments with their locations, data types, and source systems, alongside a conversational explanation from the AI and a structured data plan showing exactly which instruments would be pulled and why.</p>
+    <p class="post-p">The "Literature Review" tab surfaces relevant published research from the RCA community, giving researchers immediate scientific context alongside instrument metadata. Papers are linked with DOIs, authors, and publication venues.</p>
+    <p class="post-p">The "Access Data" tab pulls relevant instrument metadata for multiple instruments based on the conversation and propagates a Python-based data download script that can be copied or directly downloaded. The agent fills in templates for different data request types and combines them together for seamless data access in one script.</p>
+
+    <div class="post-figure">
+      <img src="arcada_capabilities.png" alt="aRCADA capabilities screenshot">
+      <div class="post-caption">aRCADA in use, showing the instrument panel, AI response, and data pull script generation across all three tabs.</div>
+    </div>
+  </div>
+
+  <!-- WHAT'S NEXT -->
+  <div class="post-section">
+    <div class="post-section-label">Roadmap</div>
+    <h2 class="post-section-title">What's Next</h2>
+    <p class="post-p">The full data retrieval pipeline — Python scripts that pull data from the OOI API, EarthScope FDSN, and PI instrument web servers and package it as analysis-ready Zarr archives — is implemented but not yet integrated into the live demo. This is the hardest part of the system: the OOI API requires asynchronous requests for large time ranges, EarthScope data must be fetched day-by-day to manage memory, and the PI instrument pages require custom scrapers for each instrument's idiosyncratic format. Plus, pulling data with an API call driven by the agent is an intractable problem on a token-limited system. Greater computing resources and a local agent — such as one based on Llama — could address this.</p>
+    <p class="post-p">Future directions include a more in-depth literature base that retrieves and synthesizes relevant papers with deeper knowledge, a VSCode integration for running data pull scripts locally, and a lifecycle carbon assessment framework for data pull jobs. In the future, this agent could serve as the foundation for the forthcoming NSF-funded Cascadia Offshore Subduction Zone Observatory (COSZO), which is expanding the number of instruments deployed on the seafloor for advancing fundamental science as well as natural hazards monitoring.</p>
+  </div>
+
+  <!-- WHY IT MATTERS -->
+  <div class="post-section">
+    <div class="post-section-label">Impact</div>
+    <h2 class="post-section-title">Why It Matters</h2>
+    <p class="post-p">The Juan de Fuca plate system is one of the most scientifically compelling regions on the planet. The processes unfolding there — tectonic deformation, methane cycling, hydrothermal activity, and submarine volcanism — are inherently interdisciplinary. They cannot be understood through any single data stream or field of expertise.</p>
+    <p class="post-p">The RCA exists precisely to make integrative science possible. aRCADA exists to make the RCA accessible. By lowering the barrier to cross-disciplinary data exploration, we hope to help ensure that the NSF's decade-long investment in seafloor observation translates into the broadest possible scientific return.</p>
+    <p class="post-p">The RCA has spent a decade collecting data — aRCADA helps scientists realize its full potential.</p>
+
+    <div class="post-figure">
+      <img src="offshore_figure.png" alt="Illustration of seafloor data synthesis across disciplines">
+      <div class="post-caption"><strong>Figure 3</strong> — aRCADA allows researchers to more easily synthesize data across disciplines for advanced scientific discoveries on the seafloor. Figure generated with ChatGPT.</div>
+    </div>
+  </div>
+
+</article>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">aRCADA</div>
+  <ul class="footer-links">
+    <li><a href="../index.html">About</a></li>
+    <li><a href="../chat/index.html">Data Request</a></li>
+    <li><a href="https://github.com/mhemmett/arcada" target="_blank" rel="noopener">GitHub</a></li>
+    <li><a href="https://ooinet.oceanobservatories.org" target="_blank">OOI Platform</a></li>
+  </ul>
+  <div class="footer-note">NSF Ocean Observatories Initiative · Regional Cabled Array · Oregon coast</div>
+</footer>
+
+<script>
+  function initTheme() {
+    const saved = localStorage.getItem('arcada-theme');
+    if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    updateThemeIcon();
+    document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
+  }
+  function toggleTheme() {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('arcada-theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('arcada-theme', 'dark');
+    }
+    updateThemeIcon();
+  }
+  function updateThemeIcon() {
+    const btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.querySelector('.icon-sun').hidden = !isDark;
+    btn.querySelector('.icon-moon').hidden = isDark;
+  }
+  initTheme();
+</script>
+
+</body>
+</html>
